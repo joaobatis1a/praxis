@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, Bell, Building2, Camera, Image, LogOut, Save, Tags, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Bell, Building2, Camera, Image, LifeBuoy, LogOut, Save, Tags, Trash2, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, ConfirmDialog, ImageCropModal, Input, Modal, Skeleton, Switch, useToast } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
@@ -450,6 +450,23 @@ export function SettingsPage() {
             </Card>
           </motion.div>
         )}
+
+        <motion.div variants={staggerItem}>
+          <Card>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <LifeBuoy size={18} className="text-primary" />
+                  <h2 className="text-base font-semibold text-text-primary">Suporte</h2>
+                </div>
+                <p className="mt-1 text-sm text-text-muted">Fale com a equipe Praxis ou acompanhe seus chamados.</p>
+              </div>
+              <Button variant="secondary" onClick={() => navigate('/suporte')} className="shrink-0">
+                Abrir suporte
+              </Button>
+            </div>
+          </Card>
+        </motion.div>
 
         <motion.div variants={staggerItem}>
           <Card className="border-error/30">
