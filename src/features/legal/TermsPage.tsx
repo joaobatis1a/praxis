@@ -15,7 +15,7 @@ export function TermsPage() {
         Você é responsável por manter a confidencialidade da sua senha e por toda atividade
         feita na sua conta. Os dados informados no cadastro devem ser verdadeiros e atuais. O
         acesso à empresa é concedido por um administrador ou gestor, por meio de um código de
-        convite ou por login com Google.
+        convite.
       </LegalSection>
 
       <LegalSection title="3. Papéis e permissões">

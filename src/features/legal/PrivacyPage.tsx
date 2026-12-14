@@ -21,8 +21,7 @@ export function PrivacyPage() {
       <LegalSection title="3. Compartilhamento">
         Seus dados ficam visíveis apenas dentro da empresa à qual sua conta pertence — nunca
         para outras empresas na plataforma. Usamos o Supabase (banco de dados e autenticação)
-        e, quando aplicável, o login do Google, como operadores, que tratam os dados apenas
-        sob nossas instruções.
+        como operador, que trata os dados apenas sob nossas instruções.
       </LegalSection>
 
       <LegalSection title="4. Seus direitos (LGPD)">
