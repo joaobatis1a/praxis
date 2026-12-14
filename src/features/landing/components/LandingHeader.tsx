@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import logoSrc from '../../../assets/logo-praxis-mark.png'
+import logoSrc from '../../../assets/logo-praxis-mark.svg'
 import { cn } from '../../../lib/cn'
 
 const links = [

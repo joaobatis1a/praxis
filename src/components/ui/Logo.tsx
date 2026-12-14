@@ -1,4 +1,4 @@
-import logoSrc from '../../assets/logo-praxis-mark.png'
+import logoSrc from '../../assets/logo-praxis-mark.svg'
 import { cn } from '../../lib/cn'
 
 export interface LogoProps {

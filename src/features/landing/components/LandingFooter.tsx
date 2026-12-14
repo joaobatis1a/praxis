@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUp } from 'lucide-react'
-import logoSrc from '../../../assets/logo-praxis-mark.png'
+import logoSrc from '../../../assets/logo-praxis-mark.svg'
 import { isSupabase } from '../../../lib/dataSource'
 import { SALES_WHATSAPP_URL } from '../../../lib/salesContact'
 import { screens } from '../screens'
