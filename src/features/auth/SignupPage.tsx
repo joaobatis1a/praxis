@@ -5,10 +5,9 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button, Input, Logo } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
 import { useAuth } from './AuthContext'
-import { finishGoogleCodeSignup, signupMaintenanceRequest, signupWithCodeRequest, signupWithGoogle } from './api'
+import { finishGoogleCodeSignup, signupMaintenanceRequest, signupWithCodeRequest } from './api'
 import { LoginShowcasePanel } from './components/LoginShowcasePanel'
 import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
-import { GoogleIcon } from './components/GoogleIcon'
 import { isPasswordValid, PasswordRequirements } from './components/PasswordRequirements'
 import { redeemMaintenanceInviteCode } from '../maintenance/api'
 
@@ -402,24 +401,6 @@ export function SignupPage() {
                 </Button>
               </form>
 
-              {isSupabase && (
-                <>
-                  <div className="mt-6 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-white/10" />
-                    <span className="text-xs text-white/40">ou</span>
-                    <div className="h-px flex-1 bg-white/10" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => signupWithGoogle()}
-                    className="mt-4 flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-white/15 bg-white/[0.03] text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white"
-                  >
-                    <GoogleIcon />
-                    Continuar com Google
-                  </button>
-                </>
-              )}
-
               {!isSupabase && (
                 <div className="mt-6 rounded-lg border border-white/10 bg-white/[0.03] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Código de demonstração</p>
@@ -590,19 +571,6 @@ export function SignupPage() {
                 </Button>
               </form>
 
-              <div className="mt-6 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-xs text-white/40">ou</span>
-                <div className="h-px flex-1 bg-white/10" />
-              </div>
-              <button
-                type="button"
-                onClick={() => signupWithGoogle('maintenance')}
-                className="mt-4 flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-white/15 bg-white/[0.03] text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white"
-              >
-                <GoogleIcon />
-                Continuar com Google
-              </button>
             </>
           )}
 
