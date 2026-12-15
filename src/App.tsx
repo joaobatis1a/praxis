@@ -29,6 +29,8 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      {/* unlisted email + password entry for the support account; /login becomes demo-only */}
+      <Route path="/acesso" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
       <Route path="/termos" element={<TermsPage />} />
