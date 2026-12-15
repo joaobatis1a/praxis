@@ -54,9 +54,9 @@ export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFoc
       </main>
 
       <aside className="relative z-10 hidden lg:flex lg:flex-col lg:justify-center lg:p-14">
-        {/* logo on the right, in the same column as the formula, on the same row as "Voltar ao site" */}
-        <Link to="/" aria-label="Praxis, página inicial" className="absolute left-14 top-10 -ml-[5px]">
-          <Logo size={34} textClassName="text-xl text-white" />
+        {/* the mark heads the formula it stands for: P(x) above Praxis(x) */}
+        <Link to="/" aria-label="Praxis, página inicial" className="mb-8 w-fit -ml-[8px]">
+          <Logo size={64} showText={false} />
         </Link>
         <div aria-hidden>
           <FormulaLine focus={focus} className="whitespace-nowrap text-[clamp(2.4rem,3.6vw,4.6rem)]" />
