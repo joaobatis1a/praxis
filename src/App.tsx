@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LandingPage } from './features/landing/LandingPage'
 import { LoginPage } from './features/auth/LoginPage'
+import { AccessPage } from './features/auth/AccessPage'
 import { SignupPage } from './features/auth/SignupPage'
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { TermsPage } from './features/legal/TermsPage'
@@ -29,8 +30,8 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
-      {/* unlisted email + password entry for the support account; /login becomes demo-only */}
-      <Route path="/acesso" element={<LoginPage />} />
+      {/* unlisted email + password entry (support team); /login only lists the demo accounts */}
+      <Route path="/acesso" element={<AccessPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
       <Route path="/termos" element={<TermsPage />} />

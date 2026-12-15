@@ -46,7 +46,7 @@ export function ResetPasswordPage() {
       if (updateError) throw new Error(updateError.message)
       await supabase!.auth.signOut()
       toast('Senha redefinida. Faça login com sua nova senha.')
-      navigate('/login')
+      navigate('/acesso')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível redefinir sua senha.')
     } finally {

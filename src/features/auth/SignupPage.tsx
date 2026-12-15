@@ -284,7 +284,7 @@ export function SignupPage() {
             Esta é uma demonstração do Praxis — a criação de contas está desativada. Entre com uma das contas de
             demonstração para explorar o produto.
           </p>
-          <Button size="lg" className="mt-8" onClick={() => navigate('/login')}>
+          <Button size="lg" className="mt-8" onClick={() => navigate('/acesso')}>
             Ir para o login
           </Button>
         </motion.div>

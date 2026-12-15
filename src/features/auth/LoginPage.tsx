@@ -1,284 +1,101 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
-import { Button, Input, Logo, useToast } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
+import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { useAuth } from './AuthContext'
-import { consumeOAuthPendingFlag, requestPasswordReset } from './api'
-import { LoginShowcasePanel } from './components/LoginShowcasePanel'
-import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
+import { AuthShell, type FunctionFocus } from './components/AuthShell'
+import { DEMO_ACCOUNTS, DEMO_COMPANY, DEMO_PASSWORD, type DemoAccount } from './demoAccounts'
 
-const demoAccounts = [
-  { label: 'Admin', email: 'admin@praxis.com' },
-  { label: 'Gestor', email: 'gestor@praxis.com' },
-  { label: 'Colaborador', email: 'colaborador@praxis.com' },
-]
+const IDLE: FunctionFocus = { variable: null, modules: [] }
 
+// /login: no form, only the three demo accounts, one click each (same pattern as the
+// Confluência and Benevo entry screens). The email + password form lives at /acesso.
 export function LoginPage() {
-  const { login, isAuthenticating, error, user, maintenanceNoCompany, noCompanySession } = useAuth()
+  const { login, error } = useAuth()
   const navigate = useNavigate()
-  const { toast } = useToast()
+  const [hovered, setHovered] = useState<DemoAccount | null>(null)
+  const [entering, setEntering] = useState<string | null>(null)
+  const [localError, setLocalError] = useState<string | null>(null)
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [mode, setMode] = useState<'login' | 'forgot' | 'forgot-sent'>('login')
-  const [resetEmail, setResetEmail] = useState('')
-  const [resetSubmitting, setResetSubmitting] = useState(false)
-  const [resetError, setResetError] = useState<string | null>(null)
-  // true once this page load represents an explicit, fresh login attempt — either landing back
-  // from a Google OAuth redirect just triggered from this same tab, or a password form submit.
-  // Stays false when a session/noCompanySession is merely *discovered* on mount (e.g. an old,
-  // never-logged-out session lingering from before), so that case falls through to the plain
-  // login form / account-picker screen below instead of silently auto-continuing as whichever
-  // account happened to still be signed in.
-  const [justAuthenticated, setJustAuthenticated] = useState(consumeOAuthPendingFlag)
-
-  useEffect(() => {
-    if (!justAuthenticated) return
-    if (maintenanceNoCompany) navigate('/manutencao')
-    else if (noCompanySession) navigate('/signup')
-    else if (user) navigate('/dashboard')
-  }, [justAuthenticated, maintenanceNoCompany, noCompanySession, user, navigate])
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    setJustAuthenticated(true)
+  async function enter(account: DemoAccount) {
+    if (!DEMO_PASSWORD) {
+      setLocalError('As contas de demonstração não estão disponíveis agora.')
+      return
+    }
+    setLocalError(null)
+    setEntering(account.email)
     try {
-      const authUser = await login(email, password)
-      // a fresh, successful login goes straight to the app — noCompanySession/maintenanceNoCompany
-      // cases navigate via the effect above once they resolve
-      if (authUser) navigate('/dashboard')
+      const user = await login(account.email, DEMO_PASSWORD)
+      if (user) navigate('/dashboard')
     } catch {
-      // error already surfaced via context state
-    }
-  }
-
-  async function handleResetSubmit(e: FormEvent) {
-    e.preventDefault()
-    setResetError(null)
-    setResetSubmitting(true)
-    try {
-      await requestPasswordReset(resetEmail.trim())
-      setMode('forgot-sent')
-    } catch (err) {
-      setResetError(err instanceof Error ? err.message : 'Não foi possível enviar o link de recuperação.')
+      // surfaced through the auth context's error
     } finally {
-      setResetSubmitting(false)
+      setEntering(null)
     }
   }
 
-  // If a full `user` session is merely discovered on mount (not a fresh login this page load),
-  // the effect above does nothing — we always fall through to the plain login form below, never
-  // a custom "already logged in" interstitial. Switching accounts happens via Google's own account
-  // chooser (forced via prompt: 'select_account') or by just typing different credentials here.
+  const focus: FunctionFocus = hovered ? { variable: hovered.variable, modules: hovered.modules } : IDLE
+  const shownError = localError ?? (entering === null ? error : null)
+
   return (
-    <div className="dark relative flex h-dvh overflow-hidden bg-[#050810]">
-      <Link
-        to="/"
-        className="absolute left-6 top-6 z-20 inline-flex items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-white"
+    <AuthShell focus={focus} idleCaption="Uma função: entra uma pessoa, sai tudo o que ela precisa para trabalhar. Escolha quem você vai ser.">
+      <motion.h1
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.045em]"
       >
-        <ArrowLeft size={16} />
-        Voltar
-      </Link>
+        Quem você vai ser hoje?
+      </motion.h1>
+      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.08 }} className="mt-3 text-white/55">
+        Entre na {DEMO_COMPANY}, uma empresa de demonstração, com um clique.
+      </motion.p>
 
-      <div className="relative flex w-full flex-col justify-center overflow-y-auto px-6 py-12 sm:px-12 md:w-1/2 lg:px-20">
-        <div className="absolute inset-0 z-0 opacity-50">
-          <KnowledgeGraph />
-        </div>
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/70" />
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-10 mx-auto w-full max-w-sm"
-        >
-          <Link to="/">
-            <Logo textClassName="text-white" />
-          </Link>
-          <p className="mt-1 text-xs text-white/40">Práxis: da ação à execução.</p>
-
-          {mode === 'login' && (
-            <>
-              <h1 className="mt-8 text-2xl font-bold text-white">Bem-vindo de volta</h1>
-              <p className="mt-1 text-sm text-white/50">Entre para acessar sua conta.</p>
-
-              <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-                <Input
-                  label="E-mail"
-                  type="email"
-                  placeholder="voce@empresa.com"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-
-                <Input
-                  label="Senha"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  endAdornment={
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                      className="rounded-sm p-1.5 text-white/40 hover:text-white"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
-                />
-
-                {isSupabase && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResetEmail(email)
-                        setResetError(null)
-                        setMode('forgot')
-                      }}
-                      className="text-sm font-medium text-[#6d94fa] hover:underline"
-                    >
-                      Esqueci minha senha
-                    </button>
-                  </div>
-                )}
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="flex items-center gap-2 rounded-md bg-error-bg px-3 py-2 text-sm text-error-foreground"
-                  >
-                    <AlertCircle size={16} className="shrink-0" />
-                    {error}
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={isAuthenticating}
-                  className="mt-2 shadow-[0_0_0_0_rgba(79,125,249,0.5)] transition-shadow hover:shadow-[0_0_28px_4px_rgba(79,125,249,0.4)]"
-                >
-                  {isAuthenticating && <Loader2 size={18} className="animate-spin" />}
-                  {isAuthenticating ? 'Entrando...' : 'Entrar'}
-                </Button>
-              </form>
-
-              {!isSupabase && (
-                <div className="mt-8 rounded-lg border border-white/10 bg-white/[0.03] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/40">
-                    Contas de demonstração
-                  </p>
-                  <ul className="mt-2 space-y-1">
-                    {demoAccounts.map((account) => (
-                      <li key={account.email}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEmail(account.email)
-                            setPassword('senha123')
-                          }}
-                          className="text-sm text-white/60 hover:text-[#6d94fa]"
-                        >
-                          <span className="font-medium">{account.label}:</span> {account.email}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-xs text-white/40">Senha para todas: senha123</p>
-                </div>
-              )}
-
-              <p className="mt-6 text-center text-sm text-white/50">
-                Não tem conta?{' '}
-                {isSupabase ? (
-                  <Link to="/signup" className="font-medium text-[#6d94fa] hover:underline">
-                    Crie aqui
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toast('Esta é uma demonstração do Praxis — a criação de contas está desativada. Entre com uma das contas de demonstração acima.', 'info')
-                    }
-                    className="font-medium text-[#6d94fa] hover:underline"
-                  >
-                    Crie aqui
-                  </button>
-                )}
-              </p>
-            </>
-          )}
-
-          {mode === 'forgot' && (
-            <>
-              <h1 className="mt-8 text-2xl font-bold text-white">Recuperar senha</h1>
-              <p className="mt-1 text-sm text-white/50">Enviamos um link para você criar uma nova senha.</p>
-
-              <form onSubmit={handleResetSubmit} className="mt-6 flex flex-col gap-4">
-                <Input
-                  label="E-mail"
-                  type="email"
-                  placeholder="voce@empresa.com"
-                  autoComplete="email"
-                  required
-                  autoFocus
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                />
-
-                {resetError && (
-                  <div role="alert" className="flex items-center gap-2 rounded-md bg-error-bg px-3 py-2 text-sm text-error-foreground">
-                    <AlertCircle size={16} className="shrink-0" />
-                    {resetError}
-                  </div>
-                )}
-
-                <Button type="submit" size="lg" disabled={resetSubmitting} className="mt-2">
-                  {resetSubmitting && <Loader2 size={18} className="animate-spin" />}
-                  {resetSubmitting ? 'Enviando...' : 'Enviar link de recuperação'}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="text-sm font-medium text-white/50 hover:text-white"
-                >
-                  Voltar para o login
-                </button>
-              </form>
-            </>
-          )}
-
-          {mode === 'forgot-sent' && (
-            <>
-              <h1 className="mt-8 text-2xl font-bold text-white">Verifique seu e-mail</h1>
-              <p className="mt-1 text-sm text-white/50">
-                Se houver uma conta para <span className="text-white/80">{resetEmail}</span>, enviamos um link de
-                recuperação. Abra o e-mail e siga o link para criar uma nova senha.
-              </p>
-
+      <ul className="mt-7 space-y-2.5" onMouseLeave={() => setHovered(null)}>
+        {DEMO_ACCOUNTS.map((account, i) => {
+          const busy = entering === account.email
+          return (
+            <motion.li key={account.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.07 }}>
               <button
                 type="button"
-                onClick={() => setMode('login')}
-                className="mt-6 text-sm font-medium text-[#6d94fa] hover:underline"
+                onClick={() => enter(account)}
+                onMouseEnter={() => setHovered(account)}
+                onFocus={() => setHovered(account)}
+                onBlur={() => setHovered(null)}
+                disabled={entering !== null}
+                aria-label={`Entrar como ${account.role.toLowerCase()}, ${account.name}`}
+                className="group flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4f7df9]/50 hover:bg-white/[0.06] hover:shadow-[0_20px_40px_-24px_rgba(79,125,249,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7df9] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
               >
-                Voltar para o login
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#4f7df9]/15 text-sm font-semibold tracking-wide text-[#8fb0ff] transition-colors group-hover:bg-[#4f7df9] group-hover:text-white">
+                  {account.initials}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <b className="text-lg font-semibold tracking-[-0.02em] text-white">{account.role}</b>
+                    <span className="text-sm text-white/45">
+                      {account.name} · {account.area}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block text-sm text-white/60">{busy ? 'Entrando…' : account.does}</span>
+                </span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-all duration-200 group-hover:-rotate-45 group-hover:bg-[#4f7df9] group-hover:text-white">
+                  {busy ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
+                </span>
               </button>
-            </>
-          )}
-        </motion.div>
-      </div>
+            </motion.li>
+          )
+        })}
+      </ul>
 
-      <LoginShowcasePanel />
-    </div>
+      {shownError && (
+        <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-error-bg px-4 py-3 text-sm text-error-foreground">
+          <AlertCircle size={16} className="shrink-0" />
+          {shownError}
+        </p>
+      )}
+
+      <p className="mt-8 text-xs leading-relaxed text-white/35">
+        Os dados desta empresa são fictícios e podem ser alterados por quem estiver testando.
+      </p>
+    </AuthShell>
   )
 }
