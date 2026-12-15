@@ -342,6 +342,28 @@
     animation: drift 14s ease-in-out infinite;
   }
 
+  /* login/acesso background: glows that wander across the screen (Ponte-style aurora) */
+  @keyframes aurora-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-22vw, 18vh) scale(1.15); }
+    66% { transform: translate(-8vw, 38vh) scale(0.9); }
+  }
+
+  @keyframes aurora-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(26vw, -14vh) scale(0.9); }
+    66% { transform: translate(40vw, -30vh) scale(1.2); }
+  }
+
+  @keyframes aurora-c {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.25; }
+    50% { transform: translate(-18vw, -20vh) scale(1.3); opacity: 0.5; }
+  }
+
+  .animate-aurora-a { animation: aurora-a 18s ease-in-out infinite; }
+  .animate-aurora-b { animation: aurora-b 22s ease-in-out infinite; }
+  .animate-aurora-c { animation: aurora-c 15s ease-in-out infinite; }
+
   .animate-marquee {
     animation: marquee 28s linear infinite;
   }

@@ -11,45 +11,54 @@ export interface FunctionFocus {
   modules: ModuleChip[]
 }
 
-// Entry screens (/login and /acesso): choice or form on the left, the brand panel on the right.
+// Entry screens (/login and /acesso): choice or form on the left, the function on the right.
 // The panel spells the logo's idea out loud — Praxis is a function: give it a person (x)
 // and it returns what that person needs to work — and rewrites itself for whoever is in focus.
 export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFocus; idleCaption: string; children: ReactNode }) {
   return (
     <div className="dark relative grid h-dvh overflow-hidden bg-[#070b14] font-display text-white lg:grid-cols-2">
       {/* one continuous background for the whole screen (like Ponte's): two slow brand-blue glows */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden blur-[90px]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden blur-[80px]">
         <span
-          className="animate-drift absolute -right-[10%] -top-[25%] h-[70vh] w-[55vw] rounded-full opacity-60"
-          style={{ background: 'radial-gradient(circle, #2563eb 0%, transparent 70%)', animationDuration: '22s' }}
+          className="animate-aurora-a absolute -right-[8%] -top-[20%] h-[65vh] w-[45vw] rounded-full opacity-70"
+          style={{ background: 'radial-gradient(circle, #2563eb 0%, transparent 70%)' }}
         />
         <span
-          className="animate-drift absolute -bottom-[30%] -left-[10%] h-[65vh] w-[50vw] rounded-full opacity-35"
-          style={{ background: 'radial-gradient(circle, #4f7df9 0%, transparent 70%)', animationDuration: '28s', animationDelay: '-9s' }}
+          className="animate-aurora-b absolute -bottom-[25%] -left-[8%] h-[60vh] w-[42vw] rounded-full opacity-50"
+          style={{ background: 'radial-gradient(circle, #4f7df9 0%, transparent 70%)' }}
+        />
+        <span
+          className="animate-aurora-c absolute bottom-[5%] right-[15%] h-[45vh] w-[30vw] rounded-full"
+          style={{ background: 'radial-gradient(circle, #22d3ee 0%, transparent 70%)' }}
         />
       </div>
 
       <main className="relative z-10 flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
-        <div className="flex items-center justify-between">
-          <Link to="/" aria-label="Praxis, página inicial">
-            <Logo size={34} textClassName="text-xl text-white" />
-          </Link>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/50 transition-colors hover:text-white">
-            <ArrowLeft size={16} />
-            Voltar ao site
-          </Link>
-        </div>
-
-        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center py-10">
-          <FormulaLine focus={focus} className="mb-8 text-2xl lg:hidden" />
-          {children}
+        {/* the way back sits in the same column as the heading and the cards */}
+        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
+          <div className="flex h-[34px] items-center justify-between">
+            <Link to="/" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-white/50 transition-colors hover:text-white">
+              <ArrowLeft size={16} />
+              Voltar ao site
+            </Link>
+            {/* phones have no right column, so the logo moves up here */}
+            <Link to="/" aria-label="Praxis, página inicial" className="lg:hidden">
+              <Logo size={30} textClassName="text-lg text-white" />
+            </Link>
+          </div>
+          <div className="flex flex-1 flex-col justify-center py-10">
+            <FormulaLine focus={focus} className="mb-8 text-2xl lg:hidden" />
+            {children}
+          </div>
         </div>
       </main>
 
-      <aside aria-hidden className="relative z-10 hidden lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <p className="relative z-10 font-mono text-sm text-white/35">f : pessoa → trabalho</p>
-
-        <div className="relative z-10">
+      <aside className="relative z-10 hidden lg:flex lg:flex-col lg:justify-center lg:p-14">
+        {/* logo on the right, in the same column as the formula, on the same row as "Voltar ao site" */}
+        <Link to="/" aria-label="Praxis, página inicial" className="absolute left-14 top-10 -ml-[5px]">
+          <Logo size={34} textClassName="text-xl text-white" />
+        </Link>
+        <div aria-hidden>
           <FormulaLine focus={focus} className="whitespace-nowrap text-[clamp(2.4rem,3.6vw,4.6rem)]" />
 
           <div className="mt-8 min-h-[8.5rem]">
@@ -94,8 +103,6 @@ export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFoc
             </AnimatePresence>
           </div>
         </div>
-
-        <p className="relative z-10 text-sm text-white/40">Da ação à execução.</p>
       </aside>
     </div>
   )

@@ -22,7 +22,6 @@ export interface DemoAccount {
   /** the role as it reads inside the function on the brand panel: Praxis(x) */
   variable: string
   area: string
-  does: string
   modules: ModuleChip[]
 }
 
@@ -46,7 +45,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     role: 'Proprietária',
     variable: 'proprietária',
     area: 'Diretoria',
-    does: 'Monta a empresa: equipe, cargos e permissões.',
     modules: [M.painel, M.usuarios, M.cargos, M.biblioteca, M.procedimentos, M.avisos, M.atividade, M.configuracoes],
   },
   {
@@ -57,7 +55,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     role: 'Gestor',
     variable: 'gestor',
     area: 'Comercial',
-    does: 'Escreve os procedimentos e acompanha o time.',
     modules: [M.painel, M.usuarios, M.biblioteca, M.procedimentos, M.avisos, M.atividade],
   },
   {
@@ -68,7 +65,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     role: 'Colaboradora',
     variable: 'colaboradora',
     area: 'Atendimento ao Cliente',
-    does: 'Segue os procedimentos e passa o turno por avisos.',
     modules: [M.painel, M.biblioteca, M.procedimentos, M.avisos],
   },
 ]

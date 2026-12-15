@@ -66,9 +66,7 @@ export function AccessPage() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         {mode === 'login' && (
           <>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#6d94fa]">Acesso restrito</p>
-            <h1 className="mt-3 text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.045em]">Entrar com e-mail</h1>
-            <p className="mt-3 text-white/55">Para a equipe de suporte do Praxis e contas cadastradas.</p>
+            <h1 className="text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.045em]">Entrar com e-mail</h1>
 
             <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
               <Input

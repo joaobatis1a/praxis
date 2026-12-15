@@ -38,7 +38,7 @@ export function LoginPage() {
   const shownError = localError ?? (entering === null ? error : null)
 
   return (
-    <AuthShell focus={focus} idleCaption="Uma função: entra uma pessoa, sai tudo o que ela precisa para trabalhar. Escolha quem você vai ser.">
+    <AuthShell focus={focus} idleCaption="Uma função: entra uma pessoa, sai o que ela precisa para trabalhar.">
       <motion.h1
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -47,7 +47,7 @@ export function LoginPage() {
         Quem você vai ser hoje?
       </motion.h1>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.08 }} className="mt-3 text-white/55">
-        Entre na {DEMO_COMPANY}, uma empresa de demonstração, com um clique.
+        Empresa de demonstração: {DEMO_COMPANY}.
       </motion.p>
 
       <ul className="mt-7 space-y-2.5" onMouseLeave={() => setHovered(null)}>
@@ -69,13 +69,8 @@ export function LoginPage() {
                   {account.initials}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-baseline gap-x-2">
-                    <b className="text-lg font-semibold tracking-[-0.02em] text-white">{account.role}</b>
-                    <span className="text-sm text-white/45">
-                      {account.name} · {account.area}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block text-sm text-white/60">{busy ? 'Entrando…' : account.does}</span>
+                  <b className="block text-lg font-semibold tracking-[-0.02em] text-white">{account.role}</b>
+                  <span className="block text-sm text-white/50">{busy ? 'Entrando…' : `${account.name} · ${account.area}`}</span>
                 </span>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-all duration-200 group-hover:-rotate-45 group-hover:bg-[#4f7df9] group-hover:text-white">
                   {busy ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
@@ -92,10 +87,6 @@ export function LoginPage() {
           {shownError}
         </p>
       )}
-
-      <p className="mt-8 text-xs leading-relaxed text-white/35">
-        Os dados desta empresa são fictícios e podem ser alterados por quem estiver testando.
-      </p>
     </AuthShell>
   )
 }
