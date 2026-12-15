@@ -16,8 +16,20 @@ export interface FunctionFocus {
 // and it returns what that person needs to work — and rewrites itself for whoever is in focus.
 export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFocus; idleCaption: string; children: ReactNode }) {
   return (
-    <div className="dark grid h-dvh overflow-hidden bg-[#06080d] font-display text-white lg:grid-cols-2">
-      <main className="relative flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
+    <div className="dark relative grid h-dvh overflow-hidden bg-[#070b14] font-display text-white lg:grid-cols-2">
+      {/* one continuous background for the whole screen (like Ponte's): two slow brand-blue glows */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden blur-[90px]">
+        <span
+          className="animate-drift absolute -right-[10%] -top-[25%] h-[70vh] w-[55vw] rounded-full opacity-60"
+          style={{ background: 'radial-gradient(circle, #2563eb 0%, transparent 70%)', animationDuration: '22s' }}
+        />
+        <span
+          className="animate-drift absolute -bottom-[30%] -left-[10%] h-[65vh] w-[50vw] rounded-full opacity-35"
+          style={{ background: 'radial-gradient(circle, #4f7df9 0%, transparent 70%)', animationDuration: '28s', animationDelay: '-9s' }}
+        />
+      </div>
+
+      <main className="relative z-10 flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
         <div className="flex items-center justify-between">
           <Link to="/" aria-label="Praxis, página inicial">
             <Logo size={34} textClassName="text-xl text-white" />
@@ -34,12 +46,7 @@ export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFoc
         </div>
       </main>
 
-      <aside aria-hidden className="relative hidden overflow-hidden bg-[#0b1220] lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{ backgroundImage: 'radial-gradient(ellipse 60% 45% at 85% 100%, rgba(79,125,249,0.22), transparent)' }}
-        />
-
+      <aside aria-hidden className="relative z-10 hidden lg:flex lg:flex-col lg:justify-between lg:p-14">
         <p className="relative z-10 font-mono text-sm text-white/35">f : pessoa → trabalho</p>
 
         <div className="relative z-10">
