@@ -141,5 +141,13 @@ ranked as (
 update public.audit_log a
 set actor_name = coalesce(r.person, a.actor_name),
     actor_id = (select w.id from who w where w.name = r.person),
-    created_at = now() - ((25 - r.rn) * interval '9 hours')
+    created_at = now() - (((select count(*) from ranked) - r.rn) * interval '9 hours')
 from ranked r where a.id = r.id;
+
+-- notice rows use the notice text as their label, so they need their own match
+update public.audit_log a
+set actor_name = n.author_name,
+    actor_id = (select p.id from public.profiles p where p.company_id = n.company_id and p.name = n.author_name)
+from public.notices n
+where a.company_id = n.company_id and a.entity_type = 'notice' and a.actor_name = 'Sistema'
+  and (a.entity_label = n.description or n.description like a.entity_label || '%' or a.entity_label like n.description || '%');
