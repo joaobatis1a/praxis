@@ -12,4 +12,4 @@ ffmpeg do winget, pasta do projeto) e os roteiros em `scenes.mjs` são específi
 - `scenes.mjs`: um roteiro por vídeo (`node scenes.mjs tour library ...`).
 - `overflow.mjs`: varre todas as páginas do app, por cargo e em 4 tamanhos de tela, com o `audit.mjs`.
 
-Veja `docs/playbook-versao-unica-com-demo.md`, seção "Gravações".
+O passo a passo de como usar isso num projeto novo está no playbook "versão única com contas de demonstração", guardado fora do repositório, na pasta Frontista/Padrões.

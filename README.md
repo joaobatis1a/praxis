@@ -96,8 +96,7 @@ O resultado fica em `dist/`. As pastas `dist/` e `node_modules/` e os arquivos `
 praxis/
 ├── docs/
 │   ├── img/              # captura de tela do README
-│   ├── recording-kit/    # scripts que gravaram os vídeos da landing
-│   └── playbook-versao-unica-com-demo.md
+│   └── recording-kit/    # scripts que gravaram os vídeos da landing
 ├── public/               # ícones, manifesto do PWA e service worker
 ├── src/
 │   ├── components/ui/    # componentes de interface reutilizáveis
