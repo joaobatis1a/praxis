@@ -146,7 +146,7 @@ function SupportContact() {
   }
 
   return (
-    <div className="mx-auto max-w-[720px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[960px] p-6 lg:p-8">
       <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
         Suporte
       </motion.h1>

@@ -337,14 +337,14 @@ export function SettingsPage() {
   const isOnlyAdmin = user.role === 'admin' && adminCount <= 1
 
   return (
-    <div className="mx-auto max-w-[1040px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1280px] p-6 lg:p-8">
       <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
         Configurações
       </motion.h1>
       <p className="mt-1 text-sm text-text-muted">Gerencie notificações{user.role === 'admin' ? ', a empresa e os departamentos' : ''}.</p>
 
-      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 space-y-6">
-        <motion.div variants={staggerItem}>
+      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 space-y-6 xl:columns-2 xl:gap-6 xl:space-y-0">
+        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
           <Card>
             <div className="flex items-center gap-2">
               <Bell size={18} className="text-primary" />
@@ -374,7 +374,7 @@ export function SettingsPage() {
         </motion.div>
 
         {user.role === 'admin' && (
-          <motion.div variants={staggerItem}>
+          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
             <Card>
               <div className="flex items-center gap-2">
                 <Building2 size={18} className="text-primary" />
@@ -397,7 +397,7 @@ export function SettingsPage() {
         )}
 
         {user.role === 'admin' && (
-          <motion.div variants={staggerItem}>
+          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
             <Card>
               <div className="flex items-center gap-2">
                 <Tags size={18} className="text-primary" />
@@ -451,7 +451,7 @@ export function SettingsPage() {
           </motion.div>
         )}
 
-        <motion.div variants={staggerItem}>
+        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
           <Card>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -468,7 +468,7 @@ export function SettingsPage() {
           </Card>
         </motion.div>
 
-        <motion.div variants={staggerItem}>
+        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
           <Card className="border-error/30">
             <div className="flex items-center gap-2">
               <AlertTriangle size={18} className="text-error" />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Award, BookOpen, CheckCheck, ClipboardList, Megaphone, Reply, ShieldCheck, Trash2, UserPlus, type LucideIcon } from 'lucide-react'
+import { Award, Bell, BookOpen, CheckCheck, ClipboardList, Megaphone, Reply, ShieldCheck, Trash2, UserPlus, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Skeleton, useToast } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -90,7 +90,7 @@ export function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[900px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Central de Notificações</h1>
@@ -122,11 +122,15 @@ export function NotificationsPage() {
             ))}
           </div>
         ) : notifications.length === 0 ? (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 text-sm text-text-muted">
-            Nenhuma notificação por aqui ainda.
-          </motion.p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-3 py-20 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface text-text-muted">
+              <Bell size={24} />
+            </span>
+            <p className="text-sm font-medium text-text-secondary">Nenhuma notificação por aqui ainda.</p>
+            <p className="max-w-xs text-sm text-text-muted">Avisos, respostas e novos procedimentos aparecem aqui assim que acontecerem.</p>
+          </motion.div>
         ) : (
-          <motion.ul variants={staggerContainer} initial="hidden" animate="show" className="space-y-2">
+          <motion.ul variants={staggerContainer} initial="hidden" animate="show" className="grid gap-3 xl:grid-cols-2">
             <AnimatePresence mode="popLayout">
               {notifications.map((notification) => {
                 const Icon = iconByType[notification.type]
