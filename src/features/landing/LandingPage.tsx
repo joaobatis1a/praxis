@@ -3,7 +3,7 @@ import { HeroSection } from './components/HeroSection'
 import { Manifesto } from './components/Manifesto'
 import { ModulesSection } from './components/ModulesSection'
 import { InsideSection } from './components/InsideSection'
-import { FirstDaySection } from './components/FirstDaySection'
+import { DiarySection } from './components/DiarySection'
 import { ClosingSection } from './components/ClosingSection'
 import { LandingFooter } from './components/LandingFooter'
 
@@ -18,7 +18,7 @@ export function LandingPage() {
         <Manifesto />
         <ModulesSection />
         <InsideSection />
-        <FirstDaySection />
+        <DiarySection />
         <ClosingSection />
       </main>
       <LandingFooter />

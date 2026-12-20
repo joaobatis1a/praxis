@@ -1,4 +1,5 @@
-// Real screens and recordings of the app, captured from the demo build (mock data only).
+// Real screens and recordings of the app. The dark/light sets and the videos come from the demo build
+// (mock data); the diary shots are Lívia Santos, the demo colaboradora of Alvorada Verde (real Supabase data).
 import darkDashboard from '../../assets/landing/dark-dashboard.jpg'
 import darkLibrary from '../../assets/landing/dark-biblioteca.jpg'
 import darkProcedures from '../../assets/landing/dark-procedimentos.jpg'
@@ -8,6 +9,10 @@ import lightDashboard from '../../assets/landing/light-dashboard.jpg'
 import lightLibrary from '../../assets/landing/light-biblioteca.jpg'
 import lightProcedures from '../../assets/landing/light-procedimentos.jpg'
 import lightRoles from '../../assets/landing/light-cargos.jpg'
+import diaryDashboard from '../../assets/landing/diario-dashboard.jpg'
+import diaryVistoria from '../../assets/landing/diario-vistoria.jpg'
+import diaryLibrary from '../../assets/landing/diario-biblioteca.jpg'
+import diaryNotices from '../../assets/landing/diario-avisos.jpg'
 import tourVideo from '../../assets/landing/video/tour.webm'
 import libraryVideo from '../../assets/landing/video/library.webm'
 import procedureVideo from '../../assets/landing/video/procedure.webm'
@@ -29,6 +34,14 @@ export const screens = {
   lightLibrary,
   lightProcedures,
   lightRoles,
+}
+
+// the first day of Lívia Santos, one screen per moment
+export const diary = {
+  dashboard: diaryDashboard,
+  vistoria: diaryVistoria,
+  biblioteca: diaryLibrary,
+  avisos: diaryNotices,
 }
 
 export const videos = {
