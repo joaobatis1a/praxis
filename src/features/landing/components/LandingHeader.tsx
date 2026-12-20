@@ -44,17 +44,20 @@ export function LandingHeader() {
       animate={{ opacity: 1, y: hidden && !open ? -100 : 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-[padding] duration-500',
+        'fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
         solid || open ? 'px-3 pt-3' : 'px-0 pt-0',
       )}
     >
-      {/* at the top the bar is flush with the page (no pill, no border); once you scroll it lifts into the floating pill */}
+      {/* at the top the bar is flush with the page; once you scroll it eases into the floating pill.
+          Every property below has a numeric value in both states (max-width 100% -> 64rem, radius 0 -> 28px,
+          a transparent border, a zero-alpha shadow), so the browser can interpolate the whole change in one smooth move */}
       <div
         className={cn(
-          'mx-auto flex items-center justify-between gap-6 backdrop-blur-xl transition-[height,max-width,border-radius,padding,background-color,border-color,box-shadow] duration-500',
+          'mx-auto flex w-full items-center justify-between gap-6 border border-solid backdrop-blur-xl',
+          'transition-[height,max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
           solid || open
-            ? 'h-14 max-w-5xl rounded-full border border-white/10 bg-[#0b0f1a]/90 px-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] sm:px-6'
-            : 'h-16 max-w-none rounded-none border-0 bg-[#06080d] px-5 sm:px-10',
+            ? 'h-14 max-w-5xl rounded-[28px] border-white/10 bg-[#0b0f1a]/90 px-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] sm:px-6'
+            : 'h-16 max-w-full rounded-[0px] border-transparent bg-[#06080d] px-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0)] sm:px-10',
         )}
       >
         <Link to="/" className="flex shrink-0 items-center gap-2 font-brand text-lg font-extrabold tracking-tight text-white">

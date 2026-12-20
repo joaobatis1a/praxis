@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { AuthShell, type FunctionFocus } from './components/AuthShell'
-import { DEMO_ACCOUNTS, DEMO_COMPANY, DEMO_PASSWORD, type DemoAccount } from './demoAccounts'
+import { DEMO_ACCOUNTS, DEMO_COMPANY, type DemoAccount } from './demoAccounts'
 
 const IDLE: FunctionFocus = { variable: null, modules: [] }
 
@@ -15,17 +15,11 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [hovered, setHovered] = useState<DemoAccount | null>(null)
   const [entering, setEntering] = useState<string | null>(null)
-  const [localError, setLocalError] = useState<string | null>(null)
 
   async function enter(account: DemoAccount) {
-    if (!DEMO_PASSWORD) {
-      setLocalError('As contas de demonstração não estão disponíveis agora.')
-      return
-    }
-    setLocalError(null)
     setEntering(account.email)
     try {
-      const user = await login(account.email, DEMO_PASSWORD)
+      const user = await login(account.email, account.password)
       if (user) navigate('/dashboard')
     } catch {
       // surfaced through the auth context's error
@@ -35,7 +29,7 @@ export function LoginPage() {
   }
 
   const focus: FunctionFocus = hovered ? { variable: hovered.variable, modules: hovered.modules } : IDLE
-  const shownError = localError ?? (entering === null ? error : null)
+  const shownError = entering === null ? error : null
 
   return (
     <AuthShell focus={focus} idleCaption="Uma função: entra uma pessoa, sai o que ela precisa para trabalhar.">

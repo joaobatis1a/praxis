@@ -2,9 +2,8 @@ import { BookOpen, Building2, ClipboardList, History, LayoutDashboard, LifeBuoy,
 import { isSupabase } from '../../lib/dataSource'
 
 // Public demo accounts of the fictional company "Alvorada Verde Incorporações"
-// (supabase/seed/demo_alvorada_verde.sql). The password is public on purpose: these
+// (supabase/seed/demo_alvorada_verde.sql). The passwords are public on purpose: these
 // accounts only exist to show the system. In mock mode they map to the mock users.
-export const DEMO_PASSWORD = isSupabase ? (import.meta.env.VITE_DEMO_PASSWORD ?? '') : 'senha123'
 
 export const DEMO_COMPANY = 'Alvorada Verde Incorporações'
 
@@ -16,6 +15,7 @@ export interface ModuleChip {
 export interface DemoAccount {
   id: 'admin' | 'gestor' | 'colaborador'
   email: string
+  password: string
   name: string
   initials: string
   role: string
@@ -40,6 +40,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     id: 'admin',
     email: isSupabase ? 'proprietario@alvoradaverde.demo' : 'admin@praxis.com',
+    password: isSupabase ? 'Alvorada01' : 'senha123',
     name: 'Helena Prado',
     initials: 'HP',
     role: 'Proprietária',
@@ -50,6 +51,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     id: 'gestor',
     email: isSupabase ? 'gestor@alvoradaverde.demo' : 'gestor@praxis.com',
+    password: isSupabase ? 'Alvorada02' : 'senha123',
     name: 'Rafael Moura',
     initials: 'RM',
     role: 'Gestor',
@@ -60,6 +62,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     id: 'colaborador',
     email: isSupabase ? 'colaborador@alvoradaverde.demo' : 'colaborador@praxis.com',
+    password: isSupabase ? 'Alvorada03' : 'senha123',
     name: 'Lívia Santos',
     initials: 'LS',
     role: 'Colaboradora',
