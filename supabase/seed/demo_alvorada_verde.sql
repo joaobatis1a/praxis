@@ -120,3 +120,26 @@ end $$;
 
 -- Support login (created by hand in Authentication > Users) joins the maintenance list, protected as seed:
 -- insert into public.maintenance_accounts (email, added_by) values ('suporte@praxis.demo', 'seed') on conflict (email) do nothing;
+
+-- ============================== PART 3 ==============================
+-- The seed rows were inserted with no signed-in user, so the audit trail showed "Sistema" for
+-- everything at the same instant. This attributes each row to its author and spreads the dates,
+-- so the Atividade screen reads like a company in use. Run once, after part 2.
+
+with c as (select id from public.companies where name = 'Alvorada Verde Incorporações'),
+who as (select p.id, p.name from public.profiles p join c on p.company_id = c.id),
+src as (
+  select 'document' as t, d.title as label, d.author as person from public.library_documents d join c on d.company_id = c.id
+  union all select 'procedure', p.title, p.author from public.procedures p join c on p.company_id = c.id
+  union all select 'notice', n.procedure_title, n.author_name from public.notices n join c on n.company_id = c.id
+),
+ranked as (
+  select a.id, s.person, row_number() over (order by a.created_at, a.entity_label) as rn
+  from public.audit_log a join c on a.company_id = c.id
+  left join src s on s.t = a.entity_type and s.label = a.entity_label
+)
+update public.audit_log a
+set actor_name = coalesce(r.person, a.actor_name),
+    actor_id = (select w.id from who w where w.name = r.person),
+    created_at = now() - ((25 - r.rn) * interval '9 hours')
+from ranked r where a.id = r.id;
