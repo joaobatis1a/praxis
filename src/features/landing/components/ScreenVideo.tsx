@@ -9,8 +9,8 @@ interface ScreenVideoProps {
   className?: string
 }
 
-// A silent recording of the real app. It only plays while on screen, and
-// people who ask for less motion get the still poster instead.
+// A silent recording of the real app. Nothing is downloaded until it scrolls into view (the poster
+// stands in), it only plays while on screen, and people who ask for less motion keep the still poster.
 export function ScreenVideo({ src, poster, label, className }: ScreenVideoProps) {
   const ref = useRef<HTMLVideoElement>(null)
   const inView = useInView(ref, { margin: '0px 0px -10% 0px' })
@@ -32,7 +32,7 @@ export function ScreenVideo({ src, poster, label, className }: ScreenVideoProps)
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       className={cn('block w-full', className)}
     />
   )

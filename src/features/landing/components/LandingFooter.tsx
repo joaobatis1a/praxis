@@ -3,21 +3,10 @@ import { ArrowUp } from 'lucide-react'
 import logoSrc from '../../../assets/logo-praxis-mark.svg'
 import { isSupabase } from '../../../lib/dataSource'
 import { SALES_WHATSAPP_URL } from '../../../lib/salesContact'
-import { screens } from '../screens'
+import { reel } from '../screens'
+import { ReelTile } from './ReelTile'
 import { CtaPill } from './CtaPill'
 import { SplitText } from './SplitText'
-
-const strip = [
-  screens.darkDashboard,
-  screens.lightLibrary,
-  screens.darkProcedures,
-  screens.lightRoles,
-  screens.darkNotices,
-  screens.lightDashboard,
-  screens.darkLibrary,
-  screens.lightProcedures,
-  screens.darkRoles,
-]
 
 const columns = [
   {
@@ -64,7 +53,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
   )
 }
 
-// The last dark sheet: a slow ribbon of real screens, the closing line and the links.
+// The last dark sheet: a slow ribbon of short recordings of the real app, the closing line and the links.
 export function LandingFooter() {
   return (
     <footer className="relative z-40 -mt-10 overflow-hidden rounded-t-[2.5rem] bg-[#06080d] pt-12 sm:-mt-14 sm:rounded-t-[3.5rem]">
@@ -73,12 +62,12 @@ export function LandingFooter() {
         className="flex overflow-hidden py-4 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
       >
         <div className="animate-marquee flex w-max gap-5 hover:[animation-play-state:paused]" style={{ animationDuration: '70s' }}>
-          {[...strip, ...strip].map((src, i) => (
+          {[...reel, ...reel].map((item, i) => (
             <div
               key={i}
               className="w-[19rem] shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:-translate-y-1.5 sm:w-[24rem]"
             >
-              <img src={src} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover object-top" />
+              <ReelTile video={item.video} tile={item.tile} />
             </div>
           ))}
         </div>
