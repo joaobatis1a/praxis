@@ -53,11 +53,11 @@ export function LandingHeader() {
           a transparent border, a zero-alpha shadow), so the browser can interpolate the whole change in one smooth move */}
       <div
         className={cn(
-          'mx-auto flex w-full items-center justify-between gap-6 border border-solid backdrop-blur-xl',
-          'transition-[height,max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
+          'mx-auto flex w-full items-center justify-between gap-6 border border-solid',
+          'transition-[height,max-width,border-radius,padding,background-color,border-color,box-shadow,backdrop-filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
           solid || open
-            ? 'h-14 max-w-5xl rounded-[28px] border-white/10 bg-[#0b0f1a]/90 px-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] sm:px-6'
-            : 'h-16 max-w-full rounded-[0px] border-transparent bg-[#06080d] px-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0)] sm:px-10',
+            ? 'h-14 max-w-5xl rounded-[28px] border-white/10 bg-[#0b0f1a]/95 backdrop-blur-xl px-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] sm:px-6'
+            : 'h-16 max-w-full rounded-[0px] border-transparent bg-[#0b0f1a]/0 backdrop-blur-none px-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0)] sm:px-10',
         )}
       >
         <Link to="/" className="flex shrink-0 items-center gap-2 font-brand text-lg font-extrabold tracking-tight text-white">

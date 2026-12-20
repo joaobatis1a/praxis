@@ -30,7 +30,7 @@ export function HeroSection() {
   return (
     <section id="top" onPointerMove={onPointerMove} onPointerLeave={() => { mx.set(0); my.set(0) }} className="relative bg-[#06080d] pt-32 sm:pt-36">
       {/* the same wandering glows as the login and the app, so the three read as one place */}
-      <Aurora className="opacity-60" />
+      <Aurora vivid className="opacity-80" />
       {/* and a steady light right behind the product */}
       <motion.div
         aria-hidden

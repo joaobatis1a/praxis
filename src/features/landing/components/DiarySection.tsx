@@ -88,7 +88,7 @@ export function DiarySection() {
 
   return (
     <section id="como-comecar" className="relative z-[25] overflow-hidden bg-[#06080d] py-24 sm:py-32">
-      <Aurora className="opacity-40" />
+      <Aurora vivid className="opacity-55" />
       <div className="mx-auto grid max-w-[1440px] items-start gap-14 px-6 sm:px-10 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col gap-8">
           <div>
