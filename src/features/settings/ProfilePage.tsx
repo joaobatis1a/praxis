@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Award, Camera, Eye, EyeOff, Image, KeyRound, Save, Trash2, User as UserIcon } from 'lucide-react'
+import { Award, Building2, Camera, Eye, EyeOff, Image, KeyRound, LayoutGrid, Save, Trash2, User as UserIcon } from 'lucide-react'
 import { Avatar, Badge, Button, Card, ImageCropModal, Input, Modal, Select, useToast } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
@@ -9,6 +9,7 @@ import type { Role } from '../auth/types'
 import { useAuth } from '../auth/AuthContext'
 import { isPasswordValid, PasswordRequirements } from '../auth/components/PasswordRequirements'
 import { listDepartments } from '../departments/api'
+import { getNavItemsForRole } from '../dashboard/navigation'
 import { listCompletions } from '../procedures/api'
 import { getCompany, removeAvatar, removeNoCompanyAvatar, updateProfile, uploadAvatar, uploadNoCompanyAvatar } from './api'
 
@@ -21,11 +22,13 @@ const roleLabels: Record<Role, string> = {
 function AvatarUploadField({
   name,
   avatarUrl,
+  size = 72,
   onUpload,
   onRemove,
   onUpdated,
 }: {
   name: string
+  size?: number
   avatarUrl: string | null | undefined
   onUpload: (file: File) => Promise<string>
   onRemove: () => Promise<void>
@@ -38,7 +41,7 @@ function AvatarUploadField({
   const [viewing, setViewing] = useState(false)
   const [cropFile, setCropFile] = useState<File | null>(null)
 
-  if (!isSupabase) return <Avatar name={name} avatarUrl={avatarUrl} size={72} className="text-2xl" />
+  if (!isSupabase) return <Avatar name={name} avatarUrl={avatarUrl} size={size} className="text-2xl" />
 
   function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -78,7 +81,7 @@ function AvatarUploadField({
   return (
     <div className="flex items-center gap-4">
       <div className="relative">
-        <Avatar name={name} avatarUrl={avatarUrl} size={72} className="text-2xl" />
+        <Avatar name={name} avatarUrl={avatarUrl} size={size} className="text-3xl" />
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
@@ -157,7 +160,56 @@ function AvatarUploadField({
   )
 }
 
-function PasswordCard() {
+function ProfileHero({
+  avatar,
+  name,
+  email,
+  badges,
+  stat,
+}: {
+  avatar: React.ReactNode
+  name: string
+  email: string
+  badges: React.ReactNode
+  stat?: { value: number; label: string }
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-xl border border-border bg-surface-card p-6 shadow-[var(--shadow-level-1)] sm:p-8"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'radial-gradient(ellipse 55% 130% at 100% 0%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent)' }}
+      />
+      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          {avatar}
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-text-primary">{name}</h2>
+            <p className="mt-0.5 text-sm text-text-muted">{email}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">{badges}</div>
+          </div>
+        </div>
+        {stat && (
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-surface/60 px-5 py-4 backdrop-blur-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Award size={20} />
+            </span>
+            <div>
+              <p className="text-3xl font-bold leading-none tracking-tight text-text-primary">{stat.value}</p>
+              <p className="mt-1 text-xs text-text-muted">{stat.label}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
+function PasswordCard({ className }: { className?: string }) {
   const { toast } = useToast()
   const { user, noCompanySession } = useAuth()
   const email = user?.email ?? noCompanySession?.email ?? ''
@@ -204,7 +256,7 @@ function PasswordCard() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-6">
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className={className}>
       <Card>
         <div className="flex items-center gap-2">
           <KeyRound size={18} className="text-primary" />
@@ -229,7 +281,7 @@ function PasswordCard() {
               </button>
             }
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <div className="flex flex-col gap-1.5">
               <Input
                 label="Nova senha"
@@ -336,119 +388,155 @@ export function ProfilePage() {
     // just the account identity behind the login
     const displayName = noCompanySession?.name ?? ''
     return (
-      <div className="mx-auto max-w-[720px] p-6 lg:p-8">
+      <div className="mx-auto max-w-[1200px] p-6 lg:p-8">
         <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
           Meu perfil
         </motion.h1>
         <p className="mt-1 text-sm text-text-muted">Seus dados pessoais de acesso.</p>
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
-          <Card>
-            <div className="flex items-center gap-2">
-              <UserIcon size={18} className="text-primary" />
-              <h2 className="text-base font-semibold text-text-primary">Dados pessoais</h2>
-            </div>
-            <div className="mt-4 space-y-4">
-              {displayName && isMaintenanceAccount && noCompanySession && (
+        <div className="mt-6 space-y-6">
+          <ProfileHero
+            avatar={
+              displayName && isMaintenanceAccount && noCompanySession ? (
                 <AvatarUploadField
                   name={displayName}
                   avatarUrl={noCompanySession.avatarUrl}
+                  size={96}
                   onUpload={(file) => uploadNoCompanyAvatar(noCompanySession.id, file)}
                   onRemove={() => removeNoCompanyAvatar()}
                   onUpdated={(avatarUrl) => updateNoCompanySession({ avatarUrl })}
                 />
-              )}
-              {displayName && !isMaintenanceAccount && <Avatar name={displayName} size={56} className="text-lg" />}
-              <div className="grid gap-4 sm:grid-cols-2">
+              ) : (
+                <Avatar name={displayName} size={96} className="text-3xl" />
+              )
+            }
+            name={displayName || 'Suporte Praxis'}
+            email={noCompanySession?.email ?? ''}
+            badges={<Badge variant="primary">{isMaintenanceAccount ? 'Manutenção' : 'Suporte'}</Badge>}
+          />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <div className="flex items-center gap-2">
+                <UserIcon size={18} className="text-primary" />
+                <h2 className="text-base font-semibold text-text-primary">Dados pessoais</h2>
+              </div>
+              <div className="mt-4 space-y-4">
                 <Input label="Nome" value={displayName} disabled />
                 <Input label="E-mail" value={noCompanySession?.email ?? ''} disabled hint="O e-mail não pode ser alterado." />
               </div>
-              <Badge variant="primary">{isMaintenanceAccount ? 'Manutenção' : 'Suporte'}</Badge>
-            </div>
-          </Card>
-        </motion.div>
-
-        <PasswordCard />
+            </Card>
+            <PasswordCard />
+          </div>
+        </div>
       </div>
     )
   }
 
+  const accessItems = getNavItemsForRole(user.role)
+
   return (
-    <div className="mx-auto max-w-[720px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1200px] p-6 lg:p-8">
       <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
         Meu perfil
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">Seus dados pessoais de acesso.</p>
+      <p className="mt-1 text-sm text-text-muted">Seus dados, sua foto e a segurança da sua conta.</p>
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
-        <Card>
-          <div className="flex items-center gap-2">
-            <UserIcon size={18} className="text-primary" />
-            <h2 className="text-base font-semibold text-text-primary">Dados pessoais</h2>
+      <div className="mt-6 space-y-6">
+        <ProfileHero
+          avatar={
+            <AvatarUploadField
+              name={user.name}
+              avatarUrl={user.avatarUrl}
+              size={96}
+              onUpload={(file) => uploadAvatar(user.id, file)}
+              onRemove={() => removeAvatar(user.id)}
+              onUpdated={(avatarUrl) => setSessionUser({ ...user, avatarUrl })}
+            />
+          }
+          name={user.name}
+          email={user.email}
+          badges={
+            <>
+              <Badge variant="primary">{roleLabels[user.role]}</Badge>
+              {department && <Badge variant="neutral">{department}</Badge>}
+              {companyName && (
+                <Badge variant="neutral">
+                  <Building2 size={12} className="mr-1 inline" />
+                  {companyName}
+                </Badge>
+              )}
+            </>
+          }
+          stat={
+            completedCount !== null
+              ? {
+                  value: completedCount,
+                  label: completedCount === 1 ? 'procedimento concluído' : 'procedimentos concluídos',
+                }
+              : undefined
+          }
+        />
+
+        <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+            <Card>
+              <div className="flex items-center gap-2">
+                <UserIcon size={18} className="text-primary" />
+                <h2 className="text-base font-semibold text-text-primary">Dados pessoais</h2>
+              </div>
+              <div className="mt-5 space-y-5">
+                <Input label="Nome completo" value={name} onChange={(e) => setName(e.target.value)} />
+                <Input label="E-mail" value={user.email} disabled hint="O e-mail não pode ser alterado." />
+
+                {user.role === 'admin' && (
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-medium text-text-primary">Departamento</label>
+                    <Select
+                      value={department}
+                      onChange={setDepartment}
+                      options={departmentsList.map((dept) => ({ value: dept, label: dept }))}
+                      className="w-full"
+                      triggerClassName="w-full"
+                      aria-label="Meu departamento"
+                    />
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <Button onClick={handleSaveProfile} disabled={savingProfile || !name.trim()}>
+                    <Save size={16} />
+                    {savingProfile ? 'Salvando...' : 'Salvar perfil'}
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+
+          <div className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
+              <Card>
+                <div className="flex items-center gap-2">
+                  <LayoutGrid size={18} className="text-primary" />
+                  <h2 className="text-base font-semibold text-text-primary">O que você acessa</h2>
+                </div>
+                <p className="mt-1 text-sm text-text-muted">Os módulos liberados para o seu cargo de {roleLabels[user.role].toLowerCase()}.</p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {accessItems.map((item) => (
+                    <li
+                      key={item.to}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-text-secondary"
+                    >
+                      <item.icon size={14} className="text-primary" />
+                      {item.label}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </motion.div>
+            <PasswordCard />
           </div>
-          <div className="mt-5 space-y-5">
-            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-              <AvatarUploadField
-                name={user.name}
-                avatarUrl={user.avatarUrl}
-                onUpload={(file) => uploadAvatar(user.id, file)}
-                onRemove={() => removeAvatar(user.id)}
-                onUpdated={(avatarUrl) => setSessionUser({ ...user, avatarUrl })}
-              />
-              <div>
-                <p className="text-lg font-semibold text-text-primary">{user.name}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <Badge variant="primary">{roleLabels[user.role]}</Badge>
-                  {user.role !== 'admin' && <Badge variant="neutral">{department}</Badge>}
-                  {companyName && <Badge variant="neutral">{companyName}</Badge>}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Nome completo" value={name} onChange={(e) => setName(e.target.value)} />
-              <Input label="E-mail" value={user.email} disabled hint="O e-mail não pode ser alterado." />
-            </div>
-
-            {user.role === 'admin' && (
-              <div className="flex flex-col gap-1.5 sm:max-w-xs">
-                <label className="text-sm font-medium text-text-primary">Departamento</label>
-                <Select
-                  value={department}
-                  onChange={setDepartment}
-                  options={departmentsList.map((dept) => ({ value: dept, label: dept }))}
-                  className="w-full"
-                  triggerClassName="w-full"
-                  aria-label="Meu departamento"
-                />
-              </div>
-            )}
-
-            {completedCount !== null && (
-              <div className="flex items-center gap-3 rounded-md border border-border-strong bg-surface px-4 py-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                  <Award size={16} />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-text-primary">
-                    {completedCount} {completedCount === 1 ? 'procedimento concluído' : 'procedimentos concluídos'}
-                  </p>
-                  <p className="text-xs text-text-muted">Total desde que você começou a usar o Praxis.</p>
-                </div>
-              </div>
-            )}
-
-            <div className="flex justify-end">
-              <Button onClick={handleSaveProfile} disabled={savingProfile || !name.trim()}>
-                <Save size={16} />
-                {savingProfile ? 'Salvando...' : 'Salvar perfil'}
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </motion.div>
-
-      <PasswordCard />
+        </div>
+      </div>
     </div>
   )
 }
