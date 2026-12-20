@@ -7,7 +7,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3675B8?style=flat-square)](LICENSE)
 
-O Praxis reúne o que a equipe precisa saber: biblioteca de documentos, procedimentos com checklist, avisos de passagem de turno e suporte. É para pequenas e médias empresas que perdem conhecimento quando alguém sai ou o turno troca. Cada empresa fica isolada no banco, e cada cargo vê só os módulos liberados para ele.
+O Praxis reúne o que a equipe precisa saber: biblioteca de documentos, procedimentos com checklist, avisos de passagem de turno e suporte. É para empresas que perdem conhecimento quando alguém sai ou o turno troca. Cada empresa fica isolada no banco, e cada cargo vê só os módulos liberados para ele.
 
 ![Página inicial do Praxis no computador e no celular](docs/img/preview.png)
 
