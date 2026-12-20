@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
-import { Logo } from '../../../components/ui'
+import { Aurora, Logo } from '../../../components/ui'
 import type { ModuleChip } from '../demoAccounts'
 
 export interface FunctionFocus {
@@ -17,21 +17,8 @@ export interface FunctionFocus {
 export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFocus; idleCaption: string; children: ReactNode }) {
   return (
     <div className="dark relative grid h-dvh overflow-hidden bg-[#070b14] font-display text-white lg:grid-cols-2">
-      {/* one continuous background for the whole screen (like Ponte's): two slow brand-blue glows */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden blur-[80px]">
-        <span
-          className="animate-aurora-a absolute -right-[8%] -top-[20%] h-[65vh] w-[45vw] rounded-full opacity-70"
-          style={{ background: 'radial-gradient(circle, #2563eb 0%, transparent 70%)' }}
-        />
-        <span
-          className="animate-aurora-b absolute -bottom-[25%] -left-[8%] h-[60vh] w-[42vw] rounded-full opacity-50"
-          style={{ background: 'radial-gradient(circle, #4f7df9 0%, transparent 70%)' }}
-        />
-        <span
-          className="animate-aurora-c absolute bottom-[5%] right-[15%] h-[45vh] w-[30vw] rounded-full"
-          style={{ background: 'radial-gradient(circle, #22d3ee 0%, transparent 70%)' }}
-        />
-      </div>
+      {/* one continuous background for the whole screen (like Ponte's) */}
+      <Aurora />
 
       <main className="relative z-10 flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
         {/* the way back sits in the same column as the heading and the cards */}

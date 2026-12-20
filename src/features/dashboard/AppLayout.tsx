@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronUp, LifeBuoy, LogOut, User, Users, Wrench } from 'lucide-react'
-import { Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
+import { Aurora, Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
 import { useTheme } from '../../lib/theme-provider'
 import { getUserDepartment } from '../../lib/userDepartment'
 import { useAuth } from '../auth/AuthContext'
@@ -57,7 +57,8 @@ export function AppLayout() {
   const displayName = user?.name ?? noCompanySession?.name ?? 'Suporte Praxis'
 
   return (
-    <div className="flex h-dvh bg-background">
+    <div className="relative flex h-dvh overflow-hidden bg-background">
+      <Aurora soft />
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -149,7 +150,7 @@ export function AppLayout() {
         }
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="relative z-10 flex flex-1 flex-col overflow-hidden">
         <Header
           notificationCount={unreadCount}
           onNotificationsClick={user ? () => navigate('/notificacoes') : undefined}

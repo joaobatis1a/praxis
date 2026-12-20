@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { useRef, type PointerEvent } from 'react'
+import { Aurora } from '../../../components/ui'
 import { posters, videos } from '../screens'
 import { CtaPill } from './CtaPill'
 import { ScreenVideo } from './ScreenVideo'
@@ -28,7 +29,9 @@ export function HeroSection() {
 
   return (
     <section id="top" onPointerMove={onPointerMove} onPointerLeave={() => { mx.set(0); my.set(0) }} className="relative bg-[#06080d] pt-32 sm:pt-36">
-      {/* a single low light behind the product; no blobs */}
+      {/* the same wandering glows as the login and the app, so the three read as one place */}
+      <Aurora className="opacity-60" />
+      {/* and a steady light right behind the product */}
       <motion.div
         aria-hidden
         style={{ opacity: glow }}

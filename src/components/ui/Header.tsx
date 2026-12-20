@@ -19,7 +19,7 @@ export function Header({
   avatar,
 }: HeaderProps) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface-card px-4 sm:gap-4 sm:px-6">
+    <header className="flex h-16 shrink-0 items-center gap-2 bg-transparent px-4 sm:gap-4 sm:px-6">
       {onMenuClick && (
         <button
           type="button"
@@ -49,7 +49,7 @@ export function Header({
               <span
                 className={cn(
                   'absolute right-1.5 top-1.5 flex h-2 w-2 rounded-full bg-primary',
-                  'ring-2 ring-surface-card',
+                  'ring-2 ring-background',
                 )}
               />
             )}
