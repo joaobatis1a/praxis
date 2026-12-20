@@ -4,6 +4,13 @@ import { BookOpen, Building2, ClipboardList, History, LayoutDashboard, LifeBuoy,
 // (supabase/seed/demo_alvorada_verde.sql). The passwords are public on purpose: these
 // accounts only exist to show the system.
 
+/** The three public accounts (and only them) share this domain. They run on the real database, so the
+ * screens hide what would lock everyone else out or destroy the demo (password, deleting the company or
+ * the account); 062_protect_demo_accounts.sql enforces the same in the database. */
+export function isDemoEmail(email: string | null | undefined): boolean {
+  return (email ?? '').toLowerCase().endsWith('@alvoradaverde.demo')
+}
+
 export const DEMO_COMPANY = 'Alvorada Verde Incorporações'
 
 export interface ModuleChip {

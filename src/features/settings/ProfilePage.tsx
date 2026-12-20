@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabaseClient'
 import { getUserDepartment } from '../../lib/userDepartment'
 import type { Role } from '../auth/types'
 import { useAuth } from '../auth/AuthContext'
+import { isDemoEmail } from '../auth/demoAccounts'
 import { isPasswordValid, PasswordRequirements } from '../auth/components/PasswordRequirements'
 import { listDepartments } from '../departments/api'
 import { getNavItemsForRole } from '../dashboard/navigation'
@@ -215,6 +216,9 @@ function PasswordCard({ className }: { className?: string }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [saving, setSaving] = useState(false)
+
+  // the public demo accounts keep their password, or the one-click login would break for everyone
+  if (isDemoEmail(email)) return null
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()

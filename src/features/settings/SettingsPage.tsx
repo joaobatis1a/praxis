@@ -8,6 +8,7 @@ import type { TeamMember } from '../users/types'
 import type { NotificationType } from '../notifications/types'
 import type { Role } from '../auth/types'
 import { useAuth } from '../auth/AuthContext'
+import { isDemoEmail } from '../auth/demoAccounts'
 import { addDepartment, deleteDepartment, listDepartments } from '../departments/api'
 import { deleteUser, listUsers } from '../users/api'
 import {
@@ -467,66 +468,68 @@ export function SettingsPage() {
           </Card>
         </motion.div>
 
-        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-          <Card className="border-error/30">
-            <div className="flex items-center gap-2">
-              <AlertTriangle size={18} className="text-error" />
-              <h2 className="text-base font-semibold text-text-primary">Zona de perigo</h2>
-            </div>
-
-            {isOnlyAdmin && (
-              <div className="mt-4 flex flex-col items-start gap-3 rounded-md border border-warning/30 bg-warning-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-warning-foreground">
-                  Você é o único administrador. Promova outra pessoa antes de sair ou excluir sua conta.
-                </p>
-                <Button variant="secondary" onClick={() => navigate('/usuarios')} className="shrink-0">
-                  Ir para Usuários
-                </Button>
+        {!isDemoEmail(user.email) && (
+          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
+            <Card className="border-error/30">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={18} className="text-error" />
+                <h2 className="text-base font-semibold text-text-primary">Zona de perigo</h2>
               </div>
-            )}
 
-            <div className="mt-4 divide-y divide-error/15">
-              {!isOnlyAdmin && (
-                <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-primary">Sair da empresa</p>
-                    <p className="text-xs text-text-muted">Seu login continua ativo.</p>
-                  </div>
-                  <Button variant="secondary" onClick={() => setConfirmingLeaveCompany(true)} className="shrink-0">
-                    <LogOut size={16} />
-                    Sair
+              {isOnlyAdmin && (
+                <div className="mt-4 flex flex-col items-start gap-3 rounded-md border border-warning/30 bg-warning-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-warning-foreground">
+                    Você é o único administrador. Promova outra pessoa antes de sair ou excluir sua conta.
+                  </p>
+                  <Button variant="secondary" onClick={() => navigate('/usuarios')} className="shrink-0">
+                    Ir para Usuários
                   </Button>
                 </div>
               )}
 
-              {user.role === 'admin' && (
-                <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-primary">Excluir empresa</p>
-                    <p className="text-xs text-text-muted">Apaga tudo, inclusive as contas de todos os colaboradores.</p>
+              <div className="mt-4 divide-y divide-error/15">
+                {!isOnlyAdmin && (
+                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-text-primary">Sair da empresa</p>
+                      <p className="text-xs text-text-muted">Seu login continua ativo.</p>
+                    </div>
+                    <Button variant="secondary" onClick={() => setConfirmingLeaveCompany(true)} className="shrink-0">
+                      <LogOut size={16} />
+                      Sair
+                    </Button>
                   </div>
-                  <Button variant="destructive" onClick={() => setConfirmingDeleteCompany(true)} className="shrink-0">
-                    <Trash2 size={16} />
-                    Excluir
-                  </Button>
-                </div>
-              )}
+                )}
 
-              {!isOnlyAdmin && (
-                <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-primary">Excluir minha conta</p>
-                    <p className="text-xs text-text-muted">Ação permanente.</p>
+                {user.role === 'admin' && (
+                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-text-primary">Excluir empresa</p>
+                      <p className="text-xs text-text-muted">Apaga tudo, inclusive as contas de todos os colaboradores.</p>
+                    </div>
+                    <Button variant="destructive" onClick={() => setConfirmingDeleteCompany(true)} className="shrink-0">
+                      <Trash2 size={16} />
+                      Excluir
+                    </Button>
                   </div>
-                  <Button variant="destructive" onClick={() => setConfirmingDelete(true)} className="shrink-0">
-                    <Trash2 size={16} />
-                    Excluir
-                  </Button>
-                </div>
-              )}
-            </div>
-          </Card>
-        </motion.div>
+                )}
+
+                {!isOnlyAdmin && (
+                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-text-primary">Excluir minha conta</p>
+                      <p className="text-xs text-text-muted">Ação permanente.</p>
+                    </div>
+                    <Button variant="destructive" onClick={() => setConfirmingDelete(true)} className="shrink-0">
+                      <Trash2 size={16} />
+                      Excluir
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </motion.div>
+        )}
       </motion.div>
 
       <ConfirmDialog
