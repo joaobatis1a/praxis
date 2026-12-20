@@ -163,3 +163,47 @@ with c as (select id from public.companies where name = 'Alvorada Verde Incorpor
 update public.procedures pr
 set created_by = (select p.id from public.profiles p where p.company_id = pr.company_id and p.name = pr.author)
 from c where pr.company_id = c.id and pr.created_by is null;
+
+-- ============================== PART 5 ==============================
+-- PART 5: history for the established team. Helena and Rafael have been around for months and have
+-- finished procedures before; Lívia is new, so she has none. This gives the dashboard and its chart
+-- something to show. Run after part 2.
+with c as (select id from public.companies where name = 'Alvorada Verde Incorporações')
+update public.profiles p set created_at = timestamptz '2026-06-02 09:00-03'
+from c where p.company_id = c.id and p.name in ('Helena Prado', 'Rafael Moura');
+
+insert into public.procedure_completions (company_id, procedure_id, procedure_title, user_id, user_name, completed_at)
+select pr.company_id, pr.id, pr.title, pf.id, pf.name, (d.day || ' 10:30-03')::timestamptz
+from (values
+  ('Atendimento no plantão de vendas', 'Rafael Moura', '2026-09-18'),
+  ('Atendimento no plantão de vendas', 'Rafael Moura', '2026-10-09'),
+  ('Atendimento no plantão de vendas', 'Rafael Moura', '2026-11-13'),
+  ('Atendimento no plantão de vendas', 'Rafael Moura', '2026-12-04'),
+  ('Vistoria de entrega de chaves', 'Rafael Moura', '2026-11-20'),
+  ('Medição mensal de obra', 'Helena Prado', '2026-10-06'),
+  ('Medição mensal de obra', 'Helena Prado', '2026-11-05'),
+  ('Medição mensal de obra', 'Helena Prado', '2026-12-05')
+) as d(title, person, day)
+join public.companies c on c.name = 'Alvorada Verde Incorporações'
+join public.procedures pr on pr.company_id = c.id and pr.title = d.title
+join public.profiles pf on pf.company_id = c.id and pf.name = d.person
+where not exists (select 1 from public.procedure_completions x where x.procedure_id = pr.id and x.user_id = pf.id);
+
+-- ============================== PART 6 ==============================
+-- PART 6: version history for a few library documents, so "ver histórico" has something to show.
+insert into public.library_document_versions (company_id, document_id, version, date, author, note)
+select d.company_id, d.id, v.version, v.day::date, v.author, v.note
+from (values
+  ('Manual do proprietário - Residencial Mirante', 'v1', '2026-10-12', 'Helena Prado', 'Primeira versão do manual do Mirante'),
+  ('Manual do proprietário - Residencial Mirante', 'v2', '2026-11-18', 'Helena Prado', 'Atualizado o prazo de garantia dos acabamentos'),
+  ('Manual do proprietário - Residencial Mirante', 'v3', '2026-12-15', 'Helena Prado', 'Incluído o capítulo de assistência técnica'),
+  ('Política de garantia e assistência técnica', 'v1', '2026-10-20', 'Helena Prado', 'Versão inicial da política'),
+  ('Política de garantia e assistência técnica', 'v2', '2026-12-15', 'Helena Prado', 'Prazos de resposta revisados com a Engenharia'),
+  ('Tabela de preços - dezembro 2026', 'v1', '2026-12-01', 'Rafael Moura', 'Tabela de dezembro publicada'),
+  ('Tabela de preços - dezembro 2026', 'v2', '2026-12-15', 'Rafael Moura', 'Ajustada a condição de entrada da unidade 1204'),
+  ('Cronograma de obras - Residencial Mirante', 'v1', '2026-11-03', 'Helena Prado', 'Cronograma do bloco B'),
+  ('Cronograma de obras - Residencial Mirante', 'v2', '2026-12-15', 'Helena Prado', 'Entrega do bloco B antecipada em uma semana')
+) as v(title, version, day, author, note)
+join public.companies c on c.name = 'Alvorada Verde Incorporações'
+join public.library_documents d on d.company_id = c.id and d.title = v.title
+where not exists (select 1 from public.library_document_versions x where x.document_id = d.id and x.version = v.version);
