@@ -32,7 +32,7 @@ export function DocumentCard({ document, onOpen, onToggleFavorite, onEdit, onMov
 
   return (
     <Card className="group flex flex-col">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <div
           className={cn(
             'flex h-10 w-10 items-center justify-center rounded-md bg-surface transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6',
@@ -41,7 +41,7 @@ export function DocumentCard({ document, onOpen, onToggleFavorite, onEdit, onMov
         >
           <Icon size={20} />
         </div>
-        <div className="flex items-center gap-0.5">
+        <div className="flex flex-wrap items-center gap-0.5">
           <motion.button
             type="button"
             onClick={onToggleFavorite}
@@ -93,9 +93,9 @@ export function DocumentCard({ document, onOpen, onToggleFavorite, onEdit, onMov
       </button>
 
       <div className="mt-auto pt-4">
-        <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
-          <span>{document.author}</span>
-          <span className="shrink-0">{formatDate(document.updatedAt)}</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-text-muted">
+          <span className="min-w-0 break-words">{document.author}</span>
+          <span>{formatDate(document.updatedAt)}</span>
         </div>
         <button
           type="button"

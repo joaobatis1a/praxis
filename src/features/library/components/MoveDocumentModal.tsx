@@ -28,7 +28,7 @@ function FolderOption({
         )}
       >
         <Folder size={15} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{node.name}</span>
+        <span className="min-w-0 flex-1 break-words">{node.name}</span>
         {isCurrent && <Check size={15} className="shrink-0" />}
       </button>
       {node.children?.map((child) => (
@@ -64,7 +64,7 @@ export function MoveDocumentModal({ document, tree, onClose, onMove }: MoveDocum
           )}
         >
           <Library size={15} className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate">Biblioteca (raiz)</span>
+          <span className="min-w-0 flex-1">Biblioteca (raiz)</span>
           {!document?.folderId && <Check size={15} className="shrink-0" />}
         </button>
         {tree.map((node) => (

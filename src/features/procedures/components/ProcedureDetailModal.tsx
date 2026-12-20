@@ -242,7 +242,7 @@ export function ProcedureDetailModal({
                 target="_blank"
                 rel="noreferrer"
                 download={attachment.name}
-                className="min-w-0 flex-1 truncate font-medium text-text-primary hover:text-primary"
+                className="min-w-0 flex-1 break-words font-medium text-text-primary hover:text-primary"
               >
                 {attachment.name}
               </a>

@@ -84,10 +84,10 @@ export function ProcedureCard({ procedure, canManage, onOpen, onEdit, onDelete }
         )}
       </div>
 
-      <div className="mt-3 flex items-center gap-3 text-xs text-text-muted">
-        <span className="flex min-w-0 items-center gap-1">
-          <UserCheck size={12} className="shrink-0" />
-          <span className="min-w-0 truncate">{procedure.responsible}</span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+        <span className="flex min-w-0 items-start gap-1">
+          <UserCheck size={12} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words">{procedure.responsible}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1">
           <Clock size={12} />

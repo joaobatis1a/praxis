@@ -291,7 +291,7 @@ export function LibraryPage() {
                 : 'Todos os documentos'}
           </h2>
           {loading ? (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <Skeleton key={i} className="h-36" />
               ))}
@@ -310,7 +310,7 @@ export function LibraryPage() {
               variants={staggerContainer}
               initial="hidden"
               animate="show"
-              className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
             >
               <AnimatePresence mode="popLayout">
                 {visibleDocs.map((doc) => (

@@ -29,7 +29,7 @@ export function DocumentGridSection({
         variants={staggerContainer}
         initial="hidden"
         animate="show"
-        className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
       >
         {documents.map((doc) => (
           <motion.div key={doc.id} variants={staggerItem}>
