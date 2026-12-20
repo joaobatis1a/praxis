@@ -2,12 +2,14 @@
 
 **Sistema de gestão do conhecimento da empresa: documentos, procedimentos e avisos num só lugar** · React · TypeScript · Supabase
 
+[![Site no ar](https://img.shields.io/badge/site-online-FBBF24?style=flat-square)](https://praxis-ged.vercel.app)
 [![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3675B8?style=flat-square)](LICENSE)
 
 O Praxis reúne o que a equipe precisa saber: biblioteca de documentos, procedimentos com checklist, avisos de passagem de turno e suporte. É para empresas que perdem conhecimento quando alguém sai ou o turno troca. Cada empresa fica isolada no banco, e cada cargo vê só os módulos liberados para ele.
+
+🔗 **Site no ar:** [praxis-ged.vercel.app](https://praxis-ged.vercel.app)
 
 ![Página inicial do Praxis no computador e no celular](docs/img/preview.png)
 
