@@ -2,15 +2,12 @@
 
 **Gestão do conhecimento corporativo** · React · Supabase
 
-[![Demo ao vivo](https://img.shields.io/badge/demo-online-14B8A6?style=flat-square)](https://demo-praxis.vercel.app)
 [![React](https://img.shields.io/badge/React-19-14B8A6?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-14B8A6?style=flat-square)](LICENSE)
 
 Um lugar só pra tudo que a equipe precisa saber: documentos, procedimentos, avisos internos e suporte, com controle de acesso por cargo.
-
-🔗 **Demo:** [demo-praxis.vercel.app](https://demo-praxis.vercel.app)
 
 ![Captura de tela do Praxis](docs/img/preview.png)
 
@@ -52,19 +49,25 @@ npm run dev
 
 Acesse `http://localhost:5173`.
 
-Por padrão o app roda em modo `mock` (dados de exemplo em memória, sem precisar configurar nada). Para usar um Supabase real:
+O app precisa de um projeto Supabase:
 
 1. Crie um projeto em [supabase.com](https://supabase.com)
 2. No **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem numérica
-3. No `.env`, mude para:
+3. No `.env.local`, preencha (as chaves ficam em Project Settings > API):
 
 ```
-VITE_DATA_SOURCE=supabase
 VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=
 ```
 
-(as chaves ficam em Project Settings > API)
+### Contas de demonstração
+
+A tela de login (`/login`) tem três contas prontas, uma por cargo, de uma empresa fictícia, a **Alvorada Verde Incorporações**. Para criá-las no seu projeto:
+
+1. Em **Authentication > Users**, crie os usuários `proprietario@alvoradaverde.demo`, `gestor@alvoradaverde.demo` e `colaborador@alvoradaverde.demo`, com "Auto Confirm User" marcado. As senhas são públicas de propósito e ficam em `src/features/auth/demoAccounts.ts`.
+2. Rode `supabase/seed/demo_alvorada_verde.sql` no SQL Editor, parte por parte (as instruções estão no começo do arquivo).
+
+O login por e-mail e senha, usado pela equipe de suporte, fica numa rota sem link: `/acesso`.
 
 ### Outros comandos
 

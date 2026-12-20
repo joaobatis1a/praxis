@@ -1,12 +1,21 @@
 -- Demo company "Alvorada Verde Incorporações" (fictional real-estate developer) with one
 -- account per role. Run in the Supabase SQL editor, in two parts.
 --
--- PART 1 can run any time: company, departments, library and procedures.
--- PART 2 runs after the three logins exist in Authentication > Users
--- (created by hand with "Auto Confirm User", so the passwords never pass through code):
+-- Run the parts in order. PART 1 needs nothing; PART 2 needs the three logins to exist first.
+--
+-- Create them in Authentication > Users > Add user, with "Auto Confirm User" ticked. The passwords are
+-- public on purpose (they are in src/features/auth/demoAccounts.ts, since the login screen signs in
+-- with one click):
 --   proprietario@alvoradaverde.demo  -> admin        (Helena Prado, Diretoria)
 --   gestor@alvoradaverde.demo        -> gestor       (Rafael Moura, Comercial)
 --   colaborador@alvoradaverde.demo   -> colaborador  (Lívia Santos, Atendimento ao Cliente)
+--
+-- PART 1  company, departments, library, procedures
+-- PART 2  links the three logins to the company, adds notices, registers the support login
+-- PART 3  attributes the audit trail to its authors and spreads the dates
+-- PART 4  join dates and procedure authors (so each role sees what it should)
+-- PART 5  history for the established team (completed procedures)
+-- PART 6  version history for a few documents
 
 -- ============================== PART 1 ==============================
 

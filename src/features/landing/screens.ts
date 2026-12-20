@@ -1,10 +1,9 @@
-// Real screens and recordings of the app. The light/dark stills in `screens` are older captures; the diary
-// shots and the recordings come from the demo company, Alvorada Verde (Lívia, Helena and Rafael).
-import darkNotices from '../../assets/landing/dark-avisos.jpg'
-import lightDashboard from '../../assets/landing/light-dashboard.jpg'
-import lightLibrary from '../../assets/landing/light-biblioteca.jpg'
-import lightProcedures from '../../assets/landing/light-procedimentos.jpg'
-import lightRoles from '../../assets/landing/light-cargos.jpg'
+// Real screens and recordings of the app, all from the demo company Alvorada Verde (Lívia, Helena and Rafael).
+import darkNotices from '../../assets/landing/dark-avisos.webp'
+import lightDashboard from '../../assets/landing/light-dashboard.webp'
+import lightLibrary from '../../assets/landing/light-biblioteca.webp'
+import lightProcedures from '../../assets/landing/light-procedimentos.webp'
+import lightRoles from '../../assets/landing/light-cargos.webp'
 import diaryDashboard from '../../assets/landing/diario-dashboard.jpg'
 import diaryVistoria from '../../assets/landing/diario-vistoria.jpg'
 import diaryLibrary from '../../assets/landing/diario-biblioteca.jpg'
