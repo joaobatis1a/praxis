@@ -151,3 +151,15 @@ set actor_name = n.author_name,
 from public.notices n
 where a.company_id = n.company_id and a.entity_type = 'notice' and a.actor_name = 'Sistema'
   and (a.entity_label = n.description or n.description like a.entity_label || '%' or a.entity_label like n.description || '%');
+
+-- ============================== PART 4 ==============================
+-- Feeds hide what happened before someone joined (057), and a draft with no author is visible
+-- to everyone (030). The seed creates profiles after its notices and inserts procedures without
+-- a signed-in user, so: date the three demo members back to the start of the month and give each
+-- procedure its author.
+with c as (select id from public.companies where name = 'Alvorada Verde Incorporações')
+update public.profiles p set created_at = timestamptz '2026-12-01 09:00-03' from c where p.company_id = c.id;
+with c as (select id from public.companies where name = 'Alvorada Verde Incorporações')
+update public.procedures pr
+set created_by = (select p.id from public.profiles p where p.company_id = pr.company_id and p.name = pr.author)
+from c where pr.company_id = c.id and pr.created_by is null;
