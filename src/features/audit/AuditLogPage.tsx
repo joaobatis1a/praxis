@@ -163,8 +163,10 @@ export function AuditLogPage() {
 
                   {/* wide screens: one column per idea, so nothing floats in empty space */}
                   <div className="hidden grid-cols-[minmax(0,240px)_minmax(0,220px)_minmax(0,1fr)_120px] items-center gap-x-6 px-5 py-3 lg:grid">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Avatar name={entry.actorName} size={28} />
+                    <div className="group/person flex min-w-0 items-center gap-2.5 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1">
+                      <span className="rounded-full transition-shadow duration-300 group-hover/person:shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)]">
+                        <Avatar name={entry.actorName} size={28} />
+                      </span>
                       <span className="text-sm font-medium text-text-primary">{entry.actorName}</span>
                     </div>
                     <span className="text-sm text-text-secondary">{action}</span>
