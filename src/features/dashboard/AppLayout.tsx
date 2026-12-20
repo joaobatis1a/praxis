@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronUp, LifeBuoy, LogOut, User, Users, Wrench } from 'lucide-react'
 import { Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { useTheme } from '../../lib/theme-provider'
 import { getUserDepartment } from '../../lib/userDepartment'
 import { useAuth } from '../auth/AuthContext'
@@ -46,7 +45,7 @@ export function AppLayout() {
   // pulls the account's saved theme in on login, so it follows the user across devices —
   // runs once per user (not on every local theme change), a plain toggle persists separately below
   useEffect(() => {
-    if (isSupabase && user?.theme && user.theme !== theme) setTheme(user.theme)
+    if (user?.theme && user.theme !== theme) setTheme(user.theme)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
 
@@ -158,7 +157,7 @@ export function AppLayout() {
           rightSlot={
             <ThemeToggle
               onAfterToggle={(next) => {
-                if (isSupabase && user) setThemePreference(user.id, next).catch(() => {})
+                if (user) setThemePreference(user.id, next).catch(() => {})
               }}
             />
           }

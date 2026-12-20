@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FilePlus, FolderPlus, Plus, Search } from 'lucide-react'
-import type { FolderNode, LibraryDocument } from '../../mocks/library'
+import type { FolderNode, LibraryDocument } from './types'
 import { Button, ConfirmDialog, Skeleton, useToast } from '../../components/ui'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
 import { useAuth } from '../auth/AuthContext'

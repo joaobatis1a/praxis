@@ -6,7 +6,7 @@ import { Button, Skeleton, useToast } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
 import { getUserDepartment } from '../../lib/userDepartment'
-import type { AppNotification, NotificationType } from '../../mocks/notifications'
+import type { AppNotification, NotificationType } from './types'
 import { useAuth } from '../auth/AuthContext'
 import { dismissAllNotifications, dismissNotification, listNotifications, markAllAsRead, markAsRead } from './api'
 
@@ -47,7 +47,7 @@ export function NotificationsPage() {
   async function handleOpen(notification: AppNotification & { read: boolean }) {
     if (!user) return
     if (!notification.read) {
-      await markAsRead(notification.id, user.id)
+      await markAsRead(notification.id)
       setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, read: true } : n)))
     }
     if (notification.linkTo) navigate(notification.linkTo)
@@ -57,7 +57,7 @@ export function NotificationsPage() {
     if (!user) return
     const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id)
     if (unreadIds.length === 0) return
-    await markAllAsRead(unreadIds, user.id)
+    await markAllAsRead(unreadIds)
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
   }
 
@@ -66,7 +66,7 @@ export function NotificationsPage() {
     const removed = notifications.find((n) => n.id === id)
     setNotifications((prev) => prev.filter((n) => n.id !== id))
     try {
-      await dismissNotification(id, user.id)
+      await dismissNotification(id)
     } catch (err) {
       if (removed) setNotifications((prev) => [...prev, removed].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
       toast(err instanceof Error ? err.message : 'Não foi possível apagar a notificação.', 'error')
@@ -80,7 +80,7 @@ export function NotificationsPage() {
     const previous = notifications
     setNotifications([])
     try {
-      await dismissAllNotifications(ids, user.id)
+      await dismissAllNotifications(ids)
     } catch (err) {
       setNotifications(previous)
       toast(err instanceof Error ? err.message : 'Não foi possível limpar as notificações.', 'error')

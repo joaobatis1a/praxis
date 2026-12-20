@@ -1,13 +1,6 @@
-import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { notices as initialNotices, type Notice, type NoticeRecipientType } from '../../mocks/notices'
+import type { Notice, NoticeRecipientType } from './types'
 import { notify } from '../notifications/api'
-
-function delay<T>(value: T, ms = 250): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(value), ms))
-}
-
-let notices: Notice[] = structuredClone(initialNotices)
 
 interface NoticeRow {
   id: string
@@ -55,47 +48,27 @@ export interface CreateNoticeInput {
 }
 
 export async function listNotices(): Promise<Notice[]> {
-  if (isSupabase) {
-    const { data, error } = await supabase!.from('notices').select('*').order('created_at', { ascending: false })
-    if (error || !data) throw new Error('Não foi possível carregar os avisos.')
-    return (data as NoticeRow[]).map(rowToNotice)
-  }
-  return delay([...notices])
+  const { data, error } = await supabase.from('notices').select('*').order('created_at', { ascending: false })
+  if (error || !data) throw new Error('Não foi possível carregar os avisos.')
+  return (data as NoticeRow[]).map(rowToNotice)
 }
 
 export async function createNotice(input: CreateNoticeInput): Promise<Notice> {
-  if (isSupabase) {
-    const { data, error } = await supabase!
-      .from('notices')
-      .insert({
-        procedure_id: input.procedureId,
-        procedure_title: input.procedureTitle,
-        description: input.description,
-        author_name: input.authorName,
-        recipient_type: input.recipientType,
-        recipient_id: input.recipientId,
-        recipient_label: input.recipientLabel,
-      })
-      .select()
-      .single()
-    if (error || !data) throw new Error('Não foi possível criar o aviso.')
-    const newNotice = rowToNotice(data as NoticeRow)
-    notify({
-      type: 'aviso',
-      title: 'Novo aviso',
-      description: `${input.authorName} enviou um aviso sobre "${input.procedureTitle}"`,
-      ...(input.recipientType === 'user' ? { targetUserId: input.recipientId } : { targetDepartment: input.recipientId }),
-      linkTo: '/avisos',
+  const { data, error } = await supabase
+    .from('notices')
+    .insert({
+      procedure_id: input.procedureId,
+      procedure_title: input.procedureTitle,
+      description: input.description,
+      author_name: input.authorName,
+      recipient_type: input.recipientType,
+      recipient_id: input.recipientId,
+      recipient_label: input.recipientLabel,
     })
-    return newNotice
-  }
-  const newNotice: Notice = {
-    id: `notice-${Date.now()}`,
-    createdAt: new Date().toISOString(),
-    read: false,
-    ...input,
-  }
-  notices = [newNotice, ...notices]
+    .select()
+    .single()
+  if (error || !data) throw new Error('Não foi possível criar o aviso.')
+  const newNotice = rowToNotice(data as NoticeRow)
   notify({
     type: 'aviso',
     title: 'Novo aviso',
@@ -103,65 +76,37 @@ export async function createNotice(input: CreateNoticeInput): Promise<Notice> {
     ...(input.recipientType === 'user' ? { targetUserId: input.recipientId } : { targetDepartment: input.recipientId }),
     linkTo: '/avisos',
   })
-  return delay(newNotice)
+  return newNotice
 }
 
 export async function markAsRead(id: string): Promise<Notice> {
-  if (isSupabase) {
-    const { data, error } = await supabase!.from('notices').update({ read: true }).eq('id', id).select().single()
-    if (error || !data) throw new Error('Não foi possível atualizar o aviso.')
-    return rowToNotice(data as NoticeRow)
-  }
-  const notice = notices.find((n) => n.id === id)
-  if (!notice) throw new Error('Aviso não encontrado')
-  notice.read = true
-  return delay(notice)
+  const { data, error } = await supabase.from('notices').update({ read: true }).eq('id', id).select().single()
+  if (error || !data) throw new Error('Não foi possível atualizar o aviso.')
+  return rowToNotice(data as NoticeRow)
 }
 
 export async function replyToNotice(id: string, reply: string, replierName: string): Promise<Notice> {
-  if (isSupabase) {
-    const { data, error } = await supabase!
-      .from('notices')
-      .update({ reply, replied_at: new Date().toISOString(), read: true })
-      .eq('id', id)
-      .select()
-      .single()
-    if (error || !data) throw new Error('Não foi possível enviar a resposta.')
-    const updated = rowToNotice(data as NoticeRow)
-    if (updated.authorId) {
-      notify({
-        type: 'aviso-respondido',
-        title: 'Resposta ao seu aviso',
-        description: `${replierName} respondeu ao seu aviso sobre "${updated.procedureTitle}"`,
-        targetUserId: updated.authorId,
-        linkTo: '/avisos',
-      })
-    }
-    return updated
-  }
-  const notice = notices.find((n) => n.id === id)
-  if (!notice) throw new Error('Aviso não encontrado')
-  notice.reply = reply
-  notice.repliedAt = new Date().toISOString()
-  notice.read = true
-  if (notice.authorId) {
+  const { data, error } = await supabase
+    .from('notices')
+    .update({ reply, replied_at: new Date().toISOString(), read: true })
+    .eq('id', id)
+    .select()
+    .single()
+  if (error || !data) throw new Error('Não foi possível enviar a resposta.')
+  const updated = rowToNotice(data as NoticeRow)
+  if (updated.authorId) {
     notify({
       type: 'aviso-respondido',
       title: 'Resposta ao seu aviso',
-      description: `${replierName} respondeu ao seu aviso sobre "${notice.procedureTitle}"`,
-      targetUserId: notice.authorId,
+      description: `${replierName} respondeu ao seu aviso sobre "${updated.procedureTitle}"`,
+      targetUserId: updated.authorId,
       linkTo: '/avisos',
     })
   }
-  return delay(notice)
+  return updated
 }
 
 export async function deleteNotice(id: string): Promise<void> {
-  if (isSupabase) {
-    const { error } = await supabase!.from('notices').delete().eq('id', id)
-    if (error) throw new Error('Não foi possível remover o aviso.')
-    return
-  }
-  notices = notices.filter((n) => n.id !== id)
-  return delay(undefined)
+  const { error } = await supabase.from('notices').delete().eq('id', id)
+  if (error) throw new Error('Não foi possível remover o aviso.')
 }

@@ -3,21 +3,16 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button, Input, Logo } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { useAuth } from './AuthContext'
-import { finishGoogleCodeSignup, signupMaintenanceRequest, signupWithCodeRequest } from './api'
+import { joinCompanyWithCode, signupMaintenanceRequest, signupWithCodeRequest } from './api'
 import { LoginShowcasePanel } from './components/LoginShowcasePanel'
 import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
 import { isPasswordValid, PasswordRequirements } from './components/PasswordRequirements'
 import { redeemMaintenanceInviteCode } from '../maintenance/api'
 
-// 'code'/'code-details' and the maintenance-* steps are the only ones reachable: this whole
-// component only renders past the demo guard below when isSupabase is true, and company creation
-// there is sales-led (see createCompanyForClient in features/maintenance/api.ts), never self-service.
+// Joining a company with an invite code, or redeeming a maintenance code, are the only self-service
+// paths: creating a company is sales-led (see createCompanyForClient in features/maintenance/api.ts).
 type Step = 'code' | 'code-details' | 'code-password' | 'maintenance-code' | 'maintenance-details' | 'maintenance-password'
-
-const initialOauthIntent = new URLSearchParams(window.location.search).get('oauthIntent')
-const initialStep: Step = initialOauthIntent === 'maintenance' ? 'maintenance-code' : 'code'
 
 function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   return (
@@ -58,13 +53,11 @@ function TermsCheckbox({ checked, onChange }: { checked: boolean; onChange: (che
 }
 
 export function SignupPage() {
-  const [step, setStep] = useState<Step>(initialStep)
+  const [step, setStep] = useState<Step>('code')
   const {
     setSessionUser,
     user,
     error: authError,
-    pendingGoogleUser,
-    clearPendingGoogleUser,
     noCompanySession,
     clearNoCompanySession,
     maintenanceNoCompany,
@@ -78,18 +71,17 @@ export function SignupPage() {
 
   const [codeForm, setCodeForm] = useState({ name: '', email: '', password: '', code: '' })
   const [codeConfirmPassword, setCodeConfirmPassword] = useState('')
-  const [googleCode, setGoogleCode] = useState('')
+  const [joinCode, setJoinCode] = useState('')
   const [maintenanceForm, setMaintenanceForm] = useState({ email: '', password: '', code: '' })
   const [maintenanceConfirmPassword, setMaintenanceConfirmPassword] = useState('')
 
   const displayError = error || authError
-  // pendingGoogleUser (fresh Google signup) and noCompanySession (logged in, no company —
-  // e.g. after "Sair da empresa") both finish the same way: pick "Criar empresa" or "Tenho um
-  // código" for an *existing* Supabase Auth user, no new account created.
-  const identity = pendingGoogleUser ?? noCompanySession
+  // someone already logged in but with no company (e.g. after "Sair da empresa") only needs a code:
+  // no new account is created for them
+  const identity = noCompanySession
 
-  // covers the Google OAuth redirect-back landing here with a session (and profile) already set,
-  // and a maintenance account arriving here with no company (routed to the maintenance panel instead)
+  // someone who already has a profile goes straight in, and a maintenance account with no company
+  // is routed to the maintenance panel instead
   useEffect(() => {
     if (user) navigate('/dashboard')
     else if (maintenanceNoCompany) navigate('/manutencao')
@@ -118,7 +110,6 @@ export function SignupPage() {
       setStep('code')
       return
     }
-    if (pendingGoogleUser) clearPendingGoogleUser()
     if (noCompanySession) clearNoCompanySession()
     window.history.replaceState({}, '', '/signup')
     setStep('code')
@@ -179,7 +170,7 @@ export function SignupPage() {
     }
   }
 
-  async function handleFinishGoogleCode(e: FormEvent) {
+  async function handleJoinWithCode(e: FormEvent) {
     e.preventDefault()
     if (!identity) return
     if (!aceiteTermos) {
@@ -189,7 +180,7 @@ export function SignupPage() {
     setSubmitting(true)
     setError(null)
     try {
-      const authUser = await finishGoogleCodeSignup(googleCode.trim(), identity)
+      const authUser = await joinCompanyWithCode(joinCode.trim(), identity)
       window.history.replaceState({}, '', '/signup')
       setSessionUser(authUser)
       navigate('/dashboard')
@@ -250,55 +241,13 @@ export function SignupPage() {
     }
   }
 
-  // The demo (mock) deployment is meant to be explored with the pre-seeded demo accounts shown
-  // on /login, not by letting anyone self-serve a real company here — block the whole flow with
-  // a clear notice instead of the signup form. The real (Supabase) deployment is sales-led for
-  // new companies but still self-service for joining one with a code, so it's unaffected.
-  if (!isSupabase) {
-    return (
-      <div className="dark relative flex h-dvh items-center justify-center overflow-hidden bg-[#050810] px-6">
-        <div className="absolute inset-0 z-0 opacity-50">
-          <KnowledgeGraph />
-        </div>
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/70" />
-
-        <Link
-          to="/"
-          className="absolute left-6 top-6 z-20 inline-flex items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-white"
-        >
-          <ArrowLeft size={16} />
-          Voltar
-        </Link>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-10 mx-auto w-full max-w-sm text-center"
-        >
-          <Link to="/" className="inline-flex">
-            <Logo textClassName="text-white" />
-          </Link>
-          <h1 className="mt-8 text-2xl font-bold text-white">Não é possível na demonstração</h1>
-          <p className="mt-2 text-sm text-white/50">
-            Esta é uma demonstração do Praxis — a criação de contas está desativada. Entre com uma das contas de
-            demonstração para explorar o produto.
-          </p>
-          <Button size="lg" className="mt-8" onClick={() => navigate('/acesso')}>
-            Ir para o login
-          </Button>
-        </motion.div>
-      </div>
-    )
-  }
-
   return (
     <div className="dark relative flex h-dvh overflow-hidden bg-[#050810]">
       <button
         type="button"
         onClick={() => {
           // step === 'code' is only the true root when there's no identity yet — with an
-          // identity (post-Google-login) it's one step further in, and needs goBack() to
+          // identity (logged in without a company) it's one step further in, and needs goBack() to
           // actually sign out so a re-attempt doesn't silently resume the same account
           const isRootStep = step === 'code' && !identity
           if (isRootStep) navigate('/')
@@ -334,14 +283,14 @@ export function SignupPage() {
                 Entrando como <span className="text-white/80">{identity.email}</span>. Peça o código ao seu gestor ou administrador.
               </p>
 
-              <form onSubmit={handleFinishGoogleCode} className="mt-6 flex flex-col gap-4">
+              <form onSubmit={handleJoinWithCode} className="mt-6 flex flex-col gap-4">
                 <Input
                   label="Código da empresa"
                   required
                   autoFocus
-                  placeholder="Ex: PRAXIS2026"
-                  value={googleCode}
-                  onChange={(e) => setGoogleCode(e.target.value)}
+                  placeholder="Digite o código recebido"
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value)}
                 />
 
                 <TermsCheckbox checked={aceiteTermos} onChange={setAceiteTermos} />
@@ -359,18 +308,16 @@ export function SignupPage() {
                 </Button>
               </form>
 
-              {isSupabase && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null)
-                    setStep('maintenance-code')
-                  }}
-                  className="mt-4 text-sm text-white/50 underline decoration-white/20 underline-offset-4 hover:text-white"
-                >
-                  É um código de manutenção?
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null)
+                  setStep('maintenance-code')
+                }}
+                className="mt-4 text-sm text-white/50 underline decoration-white/20 underline-offset-4 hover:text-white"
+              >
+                É um código de manutenção?
+              </button>
             </>
           )}
 
@@ -384,7 +331,7 @@ export function SignupPage() {
                   label="Código da empresa"
                   required
                   autoFocus
-                  placeholder="Ex: PRAXIS2026"
+                  placeholder="Digite o código recebido"
                   value={codeForm.code}
                   onChange={(e) => setCodeForm({ ...codeForm, code: e.target.value })}
                 />
@@ -401,31 +348,16 @@ export function SignupPage() {
                 </Button>
               </form>
 
-              {!isSupabase && (
-                <div className="mt-6 rounded-lg border border-white/10 bg-white/[0.03] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Código de demonstração</p>
-                  <button
-                    type="button"
-                    onClick={() => setCodeForm({ ...codeForm, code: 'PRAXIS2026' })}
-                    className="mt-1 text-sm text-white/60 hover:text-[#6d94fa]"
-                  >
-                    PRAXIS2026
-                  </button>
-                </div>
-              )}
-
-              {isSupabase && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null)
-                    setStep('maintenance-code')
-                  }}
-                  className="mt-6 text-sm text-white/50 underline decoration-white/20 underline-offset-4 hover:text-white"
-                >
-                  É um código de manutenção?
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null)
+                  setStep('maintenance-code')
+                }}
+                className="mt-6 text-sm text-white/50 underline decoration-white/20 underline-offset-4 hover:text-white"
+              >
+                É um código de manutenção?
+              </button>
             </>
           )}
 

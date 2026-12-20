@@ -3,7 +3,7 @@ import { AnimatePresence, Reorder, useDragControls } from 'framer-motion'
 import { GripVertical, Plus, Video, X } from 'lucide-react'
 import { Button, ExternalLinksField, Input, Modal, Select, type ExternalLinkValue } from '../../../components/ui'
 import { listDepartments } from '../../departments/api'
-import type { ProcedureStatus } from '../../../mocks/procedures'
+import type { ProcedureStatus } from '../types'
 
 const statusOptions = [
   { value: 'publicado', label: 'Publicado' },

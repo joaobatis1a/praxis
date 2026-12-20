@@ -1,7 +1,7 @@
 import { Award, ClipboardList, Clock, FileText, Image, Pencil, Trash2, UserCheck, Video } from 'lucide-react'
 import { Badge, Card, ProgressBar } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
-import type { Procedure } from '../../../mocks/procedures'
+import type { Procedure } from '../types'
 import { inferFileKind } from '../fileKind'
 
 interface ProcedureCardProps {

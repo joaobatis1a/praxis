@@ -5,7 +5,7 @@ import { Clock, ExternalLink, FileText, FileSpreadsheet, FileImage, Maximize2, V
 import { Badge, Button, Modal } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import { formatLocalDate } from '../../../lib/formatDate'
-import type { DocType, LibraryDocument } from '../../../mocks/library'
+import type { DocType, LibraryDocument } from '../types'
 
 const typeConfig: Record<DocType, { icon: typeof FileText; color: string; label: string }> = {
   pdf: { icon: FileText, color: 'text-error', label: 'PDF' },

@@ -6,7 +6,7 @@ import { Badge, Button, Checkbox, Modal, ProgressBar, useToast } from '../../../
 import { cn } from '../../../lib/cn'
 import { formatLocalDate } from '../../../lib/formatDate'
 import { staggerContainer, staggerItem } from '../../../lib/motionVariants'
-import type { Procedure } from '../../../mocks/procedures'
+import type { Procedure } from '../types'
 import { useAuth } from '../../auth/AuthContext'
 import { deleteAttachment, listAttachments, uploadAttachment, type ProcedureAttachment } from '../api'
 import { inferFileKind } from '../fileKind'

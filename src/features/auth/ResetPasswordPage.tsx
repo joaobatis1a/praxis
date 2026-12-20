@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button, Input, Logo, useToast } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
 import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
 import { isPasswordValid, PasswordRequirements } from './components/PasswordRequirements'
@@ -19,11 +18,10 @@ export function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!isSupabase) return
-    supabase!.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       if (data.session) setReady(true)
     })
-    const { data: subscription } = supabase!.auth.onAuthStateChange((event) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setReady(true)
     })
     return () => subscription.subscription.unsubscribe()
@@ -42,9 +40,9 @@ export function ResetPasswordPage() {
     }
     setSubmitting(true)
     try {
-      const { error: updateError } = await supabase!.auth.updateUser({ password })
+      const { error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) throw new Error(updateError.message)
-      await supabase!.auth.signOut()
+      await supabase.auth.signOut()
       toast('Senha redefinida. Faça login com sua nova senha.')
       navigate('/acesso')
     } catch (err) {
@@ -80,9 +78,7 @@ export function ResetPasswordPage() {
             <Logo textClassName="text-white" />
           </Link>
 
-          {!isSupabase ? (
-            <p className="mt-8 text-sm text-white/50">Redefinição de senha disponível apenas na versão real do Praxis.</p>
-          ) : !ready ? (
+          {!ready ? (
             <p className="mt-8 text-sm text-white/50">Confirmando seu link de recuperação...</p>
           ) : (
             <>

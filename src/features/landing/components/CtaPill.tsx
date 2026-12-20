@@ -1,13 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '../../../lib/cn'
-import { isSupabase } from '../../../lib/dataSource'
-import { SALES_WHATSAPP_URL } from '../../../lib/salesContact'
 import { Magnetic } from './Magnetic'
 
-// The one call to action used across the page: talk to sales on the real
-// deployment, open the demo login on the demo one.
-const ctaLabel = isSupabase ? 'Fale com a gente' : 'Ver a demonstração'
+// The one call to action used across the page: open the demo login, where each role is one click away.
+const ctaLabel = 'Ver a demonstração'
 
 export function CtaPill({ className, size = 'md' }: { className?: string; size?: 'md' | 'lg' }) {
   const classes = cn(
@@ -28,15 +25,9 @@ export function CtaPill({ className, size = 'md' }: { className?: string; size?:
 
   return (
     <Magnetic strength={0.25}>
-      {isSupabase ? (
-        <a href={SALES_WHATSAPP_URL} target="_blank" rel="noreferrer" className={classes}>
-          {inner}
-        </a>
-      ) : (
-        <Link to="/login" className={classes}>
-          {inner}
-        </Link>
-      )}
+      <Link to="/login" className={classes}>
+        {inner}
+      </Link>
     </Magnetic>
   )
 }

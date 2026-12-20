@@ -3,10 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, Bell, Building2, Camera, Image, LifeBuoy, LogOut, Save, Tags, Trash2, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, ConfirmDialog, ImageCropModal, Input, Modal, Skeleton, Switch, useToast } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
-import type { TeamMember } from '../../mocks/teamMembers'
-import type { NotificationType } from '../../mocks/notifications'
+import type { TeamMember } from '../users/types'
+import type { NotificationType } from '../notifications/types'
 import type { Role } from '../auth/types'
 import { useAuth } from '../auth/AuthContext'
 import { addDepartment, deleteDepartment, listDepartments } from '../departments/api'
@@ -212,7 +211,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     if (!user) return
-    getNotificationPreferences(user.id).then((types) => {
+    getNotificationPreferences().then((types) => {
       setDisabledTypes(types)
       setLoadingPrefs(false)
     })
@@ -245,7 +244,7 @@ export function SettingsPage() {
 
   async function handleToggleType(type: NotificationType, enabled: boolean) {
     if (!user) return
-    const updated = await setNotificationPreference(user.id, type, enabled)
+    const updated = await setNotificationPreference(type, enabled)
     setDisabledTypes(updated)
     toast(
       enabled ? `Notificações de "${notificationTypeInfo[type].label}" ativadas.` : `Notificações de "${notificationTypeInfo[type].label}" desativadas.`,
@@ -381,7 +380,7 @@ export function SettingsPage() {
                 <h2 className="text-base font-semibold text-text-primary">Empresa</h2>
               </div>
               <div className="mt-4 space-y-4">
-                {isSupabase && user.companyId && (
+                {user.companyId && (
                   <CompanyLogoField companyId={user.companyId} logoUrl={companyLogoUrl} onUpdated={setCompanyLogoUrl} />
                 )}
                 <Input label="Nome da empresa" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
@@ -487,7 +486,7 @@ export function SettingsPage() {
             )}
 
             <div className="mt-4 divide-y divide-error/15">
-              {isSupabase && !isOnlyAdmin && (
+              {!isOnlyAdmin && (
                 <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-medium text-text-primary">Sair da empresa</p>
@@ -500,7 +499,7 @@ export function SettingsPage() {
                 </div>
               )}
 
-              {user.role === 'admin' && isSupabase && (
+              {user.role === 'admin' && (
                 <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-medium text-text-primary">Excluir empresa</p>

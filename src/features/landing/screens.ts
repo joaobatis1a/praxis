@@ -1,5 +1,5 @@
-// Real screens and recordings of the app. The dark/light sets and the videos come from the demo build
-// (mock data); the diary shots are Lívia Santos, the demo colaboradora of Alvorada Verde (real Supabase data).
+// Real screens and recordings of the app. The light/dark stills in `screens` are older captures; the diary
+// shots and the recordings come from the demo company, Alvorada Verde (Lívia, Helena and Rafael).
 import darkNotices from '../../assets/landing/dark-avisos.jpg'
 import lightDashboard from '../../assets/landing/light-dashboard.jpg'
 import lightLibrary from '../../assets/landing/light-biblioteca.jpg'

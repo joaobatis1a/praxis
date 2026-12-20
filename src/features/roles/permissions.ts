@@ -1,5 +1,3 @@
-import type { Role } from '../features/auth/types'
-
 export interface ModulePermission {
   key: string
   label: string
@@ -14,31 +12,3 @@ export const modules: ModulePermission[] = [
   { key: 'cargos', label: 'Cargos e Permissões', description: 'Ver e editar permissões do sistema' },
   { key: 'configuracoes', label: 'Configurações', description: 'Ajustes da empresa e da conta' },
 ]
-
-// role -> module key -> enabled
-export const defaultPermissions: Record<Role, Record<string, boolean>> = {
-  admin: {
-    biblioteca: true,
-    procedimentos: true,
-    avisos: true,
-    usuarios: true,
-    cargos: true,
-    configuracoes: true,
-  },
-  gestor: {
-    biblioteca: true,
-    procedimentos: true,
-    avisos: true,
-    usuarios: true,
-    cargos: false,
-    configuracoes: false,
-  },
-  colaborador: {
-    biblioteca: true,
-    procedimentos: true,
-    avisos: true,
-    usuarios: false,
-    cargos: false,
-    configuracoes: false,
-  },
-}

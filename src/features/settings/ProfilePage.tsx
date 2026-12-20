@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { AnimatePresence, motion } from 'framer-motion'
 import { Award, Building2, Camera, Eye, EyeOff, Image, KeyRound, LayoutGrid, Save, Trash2, User as UserIcon } from 'lucide-react'
 import { Avatar, Badge, Button, Card, ImageCropModal, Input, Modal, Select, useToast } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
 import { getUserDepartment } from '../../lib/userDepartment'
 import type { Role } from '../auth/types'
@@ -40,8 +39,6 @@ function AvatarUploadField({
   const [menuOpen, setMenuOpen] = useState(false)
   const [viewing, setViewing] = useState(false)
   const [cropFile, setCropFile] = useState<File | null>(null)
-
-  if (!isSupabase) return <Avatar name={name} avatarUrl={avatarUrl} size={size} className="text-2xl" />
 
   function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -219,8 +216,6 @@ function PasswordCard({ className }: { className?: string }) {
   const [showPassword, setShowPassword] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  if (!isSupabase) return null
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!currentPassword) {
@@ -240,9 +235,9 @@ function PasswordCard({ className }: { className?: string }) {
       // Anyone with an open session could otherwise set a brand-new password with zero proof of
       // knowing the current one (e.g. a shared/unlocked device) — re-authenticating first closes
       // that gap without needing any new infra (no email/SMTP dependency).
-      const { error: signInError } = await supabase!.auth.signInWithPassword({ email, password: currentPassword })
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
       if (signInError) throw new Error('Senha atual incorreta.')
-      const { error } = await supabase!.auth.updateUser({ password })
+      const { error } = await supabase.auth.updateUser({ password })
       if (error) throw new Error(error.message)
       setCurrentPassword('')
       setPassword('')

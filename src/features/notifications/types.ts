@@ -1,4 +1,4 @@
-import type { Role } from '../features/auth/types'
+import type { Role } from '../auth/types'
 
 export type NotificationType =
   | 'aviso'
@@ -25,26 +25,3 @@ export interface AppNotification {
   targetRoles?: Role[]
   linkTo?: string
 }
-
-export const notifications: AppNotification[] = [
-  {
-    id: 'notif-1',
-    type: 'documento',
-    title: 'Documento favorito atualizado',
-    description: '"Manual do Colaborador" (favoritado por você) recebeu uma nova versão.',
-    createdAt: '2026-07-10T10:00:00',
-    readBy: [],
-    targetUserId: 'usr-3',
-    linkTo: '/biblioteca',
-  },
-  {
-    id: 'notif-2',
-    type: 'novo-usuario',
-    title: 'Novo colaborador',
-    description: 'Diego Santos entrou para a equipe de Suporte.',
-    createdAt: '2026-07-09T14:30:00',
-    readBy: ['usr-1'],
-    targetRoles: ['admin', 'gestor'],
-    linkTo: '/usuarios',
-  },
-]

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button, Input } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { useAuth } from './AuthContext'
 import { requestPasswordReset } from './api'
 import { AuthShell } from './components/AuthShell'
@@ -98,21 +97,19 @@ export function AccessPage() {
                 }
               />
 
-              {isSupabase && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResetEmail(email)
-                      setResetError(null)
-                      setMode('forgot')
-                    }}
-                    className="text-sm font-medium text-[#6d94fa] hover:underline"
-                  >
-                    Esqueci minha senha
-                  </button>
-                </div>
-              )}
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetEmail(email)
+                    setResetError(null)
+                    setMode('forgot')
+                  }}
+                  className="text-sm font-medium text-[#6d94fa] hover:underline"
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
 
               {error && justAuthenticated && (
                 <div role="alert" className="flex items-center gap-2 rounded-md bg-error-bg px-3 py-2 text-sm text-error-foreground">

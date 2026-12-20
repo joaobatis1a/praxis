@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUp } from 'lucide-react'
 import logoSrc from '../../../assets/logo-praxis-mark.svg'
-import { isSupabase } from '../../../lib/dataSource'
 import { SALES_WHATSAPP_URL } from '../../../lib/salesContact'
 import { reel } from '../screens'
 import { ReelTile } from './ReelTile'
@@ -19,12 +18,15 @@ const columns = [
   },
   {
     title: 'Acesso',
-    links: [{ label: 'Entrar', href: '/login' }, ...(isSupabase ? [{ label: 'Criar conta', href: '/signup' }] : [])],
+    links: [
+      { label: 'Entrar', href: '/login' },
+      { label: 'Criar conta', href: '/signup' },
+    ],
   },
   {
     title: 'Contato',
     links: [
-      ...(isSupabase ? [{ label: 'WhatsApp', href: SALES_WHATSAPP_URL }] : []),
+      { label: 'WhatsApp', href: SALES_WHATSAPP_URL },
       { label: 'Termos de uso', href: '/termos' },
       { label: 'Privacidade', href: '/privacidade' },
     ],

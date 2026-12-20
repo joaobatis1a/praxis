@@ -1,7 +1,7 @@
 import { Check, Folder, Library } from 'lucide-react'
 import { Modal } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
-import type { FolderNode, LibraryDocument } from '../../../mocks/library'
+import type { FolderNode, LibraryDocument } from '../types'
 
 function FolderOption({
   node,

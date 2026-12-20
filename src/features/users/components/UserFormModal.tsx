@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Input, Modal, Select } from '../../../components/ui'
-import { isSupabase } from '../../../lib/dataSource'
 import { listDepartments } from '../../departments/api'
 import type { Role } from '../../auth/types'
 import type { CreateUserInput } from '../api'
@@ -25,9 +24,9 @@ export function UserFormModal({ open, onClose, onSubmit, initialData }: UserForm
   const [saving, setSaving] = useState(false)
   const [departments, setDepartments] = useState<string[]>([])
   const isEditing = !!initialData
-  // Supabase mode can't create an account directly (no password to set for someone else) —
+  // an account can't be created directly (no password to set for someone else) —
   // creating instead generates an invite code, so name/email aren't collected here.
-  const isInviteMode = isSupabase && !isEditing
+  const isInviteMode = !isEditing
 
   useEffect(() => {
     if (open) setForm(initialData ?? emptyForm)
@@ -80,8 +79,8 @@ export function UserFormModal({ open, onClose, onSubmit, initialData }: UserForm
               label="E-mail"
               type="email"
               required
-              disabled={isEditing && isSupabase}
-              hint={isEditing && isSupabase ? 'O e-mail não pode ser alterado.' : undefined}
+              disabled={isEditing}
+              hint={isEditing ? 'O e-mail não pode ser alterado.' : undefined}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />

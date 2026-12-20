@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, Check, ChevronDown, User, X } from 'lucide-react'
 import { cn } from '../../../lib/cn'
 import { staggerContainer, staggerItem } from '../../../lib/motionVariants'
-import type { TeamMember } from '../../../mocks/teamMembers'
+import type { TeamMember } from '../../users/types'
 
 export interface Recipient {
   type: 'user' | 'department'

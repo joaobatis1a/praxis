@@ -16,16 +16,15 @@ import {
   TableRow,
   useToast,
 } from '../../components/ui'
-import { isSupabase } from '../../lib/dataSource'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
-import type { ProcedureCompletion } from '../../mocks/procedureCompletions'
-import type { Procedure } from '../../mocks/procedures'
-import type { TeamMember } from '../../mocks/teamMembers'
+import type { ProcedureCompletion } from '../procedures/types'
+import type { Procedure } from '../procedures/types'
+import type { TeamMember } from './types'
 import { useAuth } from '../auth/AuthContext'
 import type { Role } from '../auth/types'
 import { listDepartments } from '../departments/api'
 import { listCompletions, listProcedures } from '../procedures/api'
-import { createUser, generateInviteCode, listUsers, removeUser, setUserStatus, updateUser, type CreateUserInput } from './api'
+import { generateInviteCode, listUsers, removeUser, setUserStatus, updateUser, type CreateUserInput } from './api'
 import { InviteCodeModal } from './components/InviteCodeModal'
 import { UserFormModal } from './components/UserFormModal'
 import { UserProgressModal } from './components/UserProgressModal'
@@ -86,14 +85,8 @@ export function UsersPage() {
 
   async function handleCreate(input: CreateUserInput) {
     try {
-      if (isSupabase) {
-        const { code, expiresAt } = await generateInviteCode({ role: input.role, department: input.department })
-        setGeneratedInvite({ code, expiresAt, role: input.role, department: input.department })
-        return
-      }
-      const newUser = await createUser(input)
-      setMembers((prev) => [newUser, ...prev])
-      toast(`${newUser.name} foi adicionado à equipe.`)
+      const { code, expiresAt } = await generateInviteCode({ role: input.role, department: input.department })
+      setGeneratedInvite({ code, expiresAt, role: input.role, department: input.department })
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Não foi possível criar o usuário.', 'error')
       throw err
