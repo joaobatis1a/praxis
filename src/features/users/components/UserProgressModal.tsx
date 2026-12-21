@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { Award, ClipboardList } from 'lucide-react'
 import { Badge, Modal, ProgressBar } from '../../../components/ui'
 import { staggerContainer, staggerItem } from '../../../lib/motionVariants'
-import type { ProcedureCompletion } from '../../procedures/types'
-import type { Procedure } from '../../procedures/types'
-import type { TeamMember } from '../types'
+import type { ProcedureCompletion } from '../../../mocks/procedureCompletions'
+import type { Procedure } from '../../../mocks/procedures'
+import type { TeamMember } from '../../../mocks/teamMembers'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })

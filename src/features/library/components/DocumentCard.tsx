@@ -3,7 +3,7 @@ import { FileText, FileSpreadsheet, FileImage, Video, Star, History, Trash2, Pen
 import { Card } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import { formatLocalDate } from '../../../lib/formatDate'
-import type { DocType, LibraryDocument } from '../types'
+import type { DocType, LibraryDocument } from '../../../mocks/library'
 
 const typeConfig: Record<DocType, { icon: typeof FileText; color: string }> = {
   pdf: { icon: FileText, color: 'text-error' },

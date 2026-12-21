@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Building2, CheckCheck, ClipboardList, Reply, Send, Trash2, User } from 'lucide-react'
 import { Badge, Button } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
-import type { Notice } from '../types'
+import type { Notice } from '../../../mocks/notices'
 
 function formatDateTime(iso: string) {
   return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })

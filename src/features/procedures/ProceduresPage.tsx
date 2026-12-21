@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Plus, Search } from 'lucide-react'
-import type { Procedure } from './types'
+import type { Procedure } from '../../mocks/procedures'
 import { Button, ConfirmDialog, Select, Skeleton, useToast } from '../../components/ui'
+import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
 import { useAuth } from '../auth/AuthContext'
@@ -56,6 +57,7 @@ export function ProceduresPage() {
   }, [])
 
   useEffect(() => {
+    if (!isSupabase) return
     const channel = supabase!
       .channel('procedures-live')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'procedures' }, (payload) => {
@@ -151,7 +153,7 @@ export function ProceduresPage() {
   async function handleComplete() {
     if (!completing || !user) return
     try {
-      const { procedure: updated } = await completeProcedure(completing.id, user.name)
+      const { procedure: updated } = await completeProcedure(completing.id, user.id, user.name)
       setProcedures((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
       setOpenProcedure(null)
       toast(`${completing.title} foi concluído! Isso já apareceu no dashboard.`)

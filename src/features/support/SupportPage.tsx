@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, Mail, MessageCircle, Send, Trash2 } from 'lucide-react'
 import { Badge, Button, buttonVariants, Card, ConfirmDialog, Input, Modal, Skeleton, useToast } from '../../components/ui'
+import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
 import { cn } from '../../lib/cn'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
@@ -65,7 +66,7 @@ function SupportContact() {
   }
 
   useEffect(() => {
-    if (!user) return
+    if (!isSupabase || !user) return
     const channel = supabase!
       .channel(`support-user-${user.id}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Send } from 'lucide-react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { Avatar, Button } from '../../../components/ui'
+import { isSupabase } from '../../../lib/dataSource'
 import { supabase } from '../../../lib/supabaseClient'
 import { cn } from '../../../lib/cn'
 import type { SupportMessage } from '../types'
@@ -45,6 +46,7 @@ export function TicketThread({ ticketId, messages, viewerIsOwner, showPeerAvatar
   }, [messages.length, peerTyping])
 
   useEffect(() => {
+    if (!isSupabase) return
     channelReadyRef.current = false
     const channel = supabase!
       .channel(`support-typing-${ticketId}`)
@@ -68,7 +70,7 @@ export function TicketThread({ ticketId, messages, viewerIsOwner, showPeerAvatar
 
   function handleDraftChange(value: string) {
     setDraft(value)
-    if (!channelReadyRef.current) return
+    if (!isSupabase || !channelReadyRef.current) return
     const now = Date.now()
     if (now - lastTypingSentRef.current > TYPING_BROADCAST_THROTTLE) {
       lastTypingSentRef.current = now

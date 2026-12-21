@@ -1,5 +1,5 @@
 import { ChevronRight, Home } from 'lucide-react'
-import type { FolderNode } from '../types'
+import type { FolderNode } from '../../../mocks/library'
 
 export function FolderBreadcrumb({
   path,

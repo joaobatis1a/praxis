@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight, Folder, FolderOpen, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { cn } from '../../../lib/cn'
-import type { FolderNode } from '../types'
+import type { FolderNode } from '../../../mocks/library'
 
 interface TreeActions {
   onAddFolder: (parentId: string, name: string) => void

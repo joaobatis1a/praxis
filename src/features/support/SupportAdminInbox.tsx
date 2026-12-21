@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Trash2 } from 'lucide-react'
 import { Avatar, Badge, Card, ConfirmDialog, Skeleton, useToast } from '../../components/ui'
+import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
 import { cn } from '../../lib/cn'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
@@ -53,6 +54,7 @@ export function SupportAdminInbox() {
   }
 
   useEffect(() => {
+    if (!isSupabase) return
     const channel = supabase!
       .channel('support-admin-inbox')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_tickets' }, (payload) => {

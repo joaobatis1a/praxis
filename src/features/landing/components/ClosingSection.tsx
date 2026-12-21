@@ -1,3 +1,4 @@
+import { isSupabase } from '../../../lib/dataSource'
 import { CtaPill } from './CtaPill'
 import { Reveal } from './Reveal'
 import { Sheet } from './Sheet'
@@ -19,7 +20,9 @@ export function ClosingSection() {
           </h2>
           <Reveal delay={0.1} className="max-w-sm lg:pb-4">
             <p className="text-lg leading-relaxed text-[#0b0d12]/65">
-              Entre com uma conta de demonstração e veja o Praxis funcionando de verdade.
+              {isSupabase
+                ? 'Conta pra gente como sua empresa funciona e a gente te mostra o Praxis rodando nela.'
+                : 'Entre com uma conta de demonstração e veja o Praxis funcionando de verdade.'}
             </p>
             <CtaPill size="lg" className="mt-8" />
           </Reveal>

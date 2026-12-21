@@ -1,14 +1,17 @@
 import { BookOpen, Building2, ClipboardList, History, LayoutDashboard, LifeBuoy, Megaphone, Settings, ShieldCheck, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { isSupabase } from '../../lib/dataSource'
 
 // Public demo accounts of the fictional company "Alvorada Verde Incorporações"
 // (supabase/seed/demo_alvorada_verde.sql). The passwords are public on purpose: these
-// accounts only exist to show the system.
+// accounts only exist to show the system. In mock mode they map to the mock users.
 
 /** The three public accounts (and only them) share this domain. They run on the real database, so the
  * screens hide what would lock everyone else out or destroy the demo (password, deleting the company or
  * the account); 062_protect_demo_accounts.sql enforces the same in the database. */
 export function isDemoEmail(email: string | null | undefined): boolean {
-  return (email ?? '').toLowerCase().endsWith('@alvoradaverde.demo')
+  const e = (email ?? '').toLowerCase()
+  // mock mode uses its own addresses (admin@praxis.com etc.), so match the accounts list too
+  return e.endsWith('@alvoradaverde.demo') || DEMO_ACCOUNTS.some((c) => c.email.toLowerCase() === e)
 }
 
 export const DEMO_COMPANY = 'Alvorada Verde Incorporações'
@@ -45,8 +48,8 @@ const M = {
 export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     id: 'admin',
-    email: 'proprietario@alvoradaverde.demo',
-    password: 'Alvorada01',
+    email: isSupabase ? 'proprietario@alvoradaverde.demo' : 'admin@praxis.com',
+    password: isSupabase ? 'Alvorada01' : 'senha123',
     name: 'Helena Prado',
     initials: 'HP',
     role: 'Proprietária',
@@ -56,8 +59,8 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     id: 'gestor',
-    email: 'gestor@alvoradaverde.demo',
-    password: 'Alvorada02',
+    email: isSupabase ? 'gestor@alvoradaverde.demo' : 'gestor@praxis.com',
+    password: isSupabase ? 'Alvorada02' : 'senha123',
     name: 'Rafael Moura',
     initials: 'RM',
     role: 'Gestor',
@@ -67,8 +70,8 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     id: 'colaborador',
-    email: 'colaborador@alvoradaverde.demo',
-    password: 'Alvorada03',
+    email: isSupabase ? 'colaborador@alvoradaverde.demo' : 'colaborador@praxis.com',
+    password: isSupabase ? 'Alvorada03' : 'senha123',
     name: 'Lívia Santos',
     initials: 'LS',
     role: 'Colaboradora',

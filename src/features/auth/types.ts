@@ -5,11 +5,11 @@ export interface AuthUser {
   name: string
   email: string
   role: Role
-  /** the member's department (profiles.department) */
+  /** only populated when VITE_DATA_SOURCE=supabase — mock mode looks this up separately via teamMembers */
   companyId?: string
   department?: string
-  /** cross-device theme preference (profiles.theme) */
+  /** cross-device theme preference, only populated when VITE_DATA_SOURCE=supabase */
   theme?: 'light' | 'dark' | null
-  /** public URL of the profile photo in the avatars bucket */
+  /** only populated when VITE_DATA_SOURCE=supabase — mock mode has no real file storage */
   avatarUrl?: string | null
 }

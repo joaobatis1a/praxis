@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { staggerContainer, staggerItem } from '../../../lib/motionVariants'
-import type { LibraryDocument } from '../types'
+import type { LibraryDocument } from '../../../mocks/library'
 import { DocumentCard } from './DocumentCard'
 
 export function DocumentGridSection({

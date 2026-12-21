@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FileUp, X } from 'lucide-react'
 import { Button, ExternalLinksField, Modal, type ExternalLinkValue } from '../../../components/ui'
-import type { DocType } from '../types'
+import type { DocType } from '../../../mocks/library'
 
 const UPLOADABLE_TYPES: DocType[] = ['video', 'image', 'pdf']
 
