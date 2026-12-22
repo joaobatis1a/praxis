@@ -37,8 +37,8 @@ O login por e-mail e senha, usado pela equipe de suporte, fica na rota `/acesso`
 
 ## Decisões de projeto
 
-- O isolamento entre empresas é regra do banco (RLS), não filtro do front-end.
-- Há um deploy só e um banco só: não existe versão separada de demonstração.
+- O isolamento entre empresas é regra do banco (RLS), não filtro do front-end. No modo de demonstração não há banco, então essa regra não se aplica ali.
+- O mesmo código roda em dois modos: demonstração (padrão, com dados em memória que voltam ao estado inicial ao recarregar) e Supabase (`VITE_DATA_SOURCE=supabase`). A conexão fica no código, desligada por padrão.
 - Texto nunca é cortado com reticências. Os cartões quebram a linha e crescem.
 - Os vídeos da landing são gravações do próprio app, feitas com Playwright e comprimidas em VP9.
 
@@ -51,38 +51,41 @@ O login por e-mail e senha, usado pela equipe de suporte, fica na rota `/acesso`
 - **[React Router](https://reactrouter.com)**: rotas
 - **[Framer Motion](https://www.framer.com/motion)** e **[Recharts](https://recharts.org)**: animações e gráficos
 
-Não há servidor próprio: o front-end fala direto com o Supabase, protegido pelas regras do banco.
+Não há servidor próprio. No modo Supabase, o front-end fala direto com o banco, protegido pelas regras dele. No modo de demonstração não há chamada de rede.
 
 ## Requisitos
 
 - Node.js 20.19 ou superior (testado com a 24)
-- Uma conta no Supabase (o plano gratuito basta)
+- Para o modo Supabase (opcional): uma conta no Supabase (o plano gratuito basta). A demonstração só precisa do Node.js.
 
 ## Como rodar localmente
+
+Modo de demonstração (padrão, sem banco):
 
 ```bash
 git clone https://github.com/joaobatis1a/praxis.git
 cd praxis
 npm install
-cp .env.example .env.local
+npm run dev
 ```
+
+Acesse `http://localhost:5173` e escolha um cartão na tela de entrada. Os dados são de demonstração e voltam ao estado inicial ao recarregar a página.
+
+### Conectar ao Supabase (opcional)
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
 2. No **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem numérica.
-3. Preencha o `.env.local` com a URL e a chave anônima (Project Settings > API):
+3. Copie `.env.example` para `.env.local` e preencha a URL, a chave anônima (Project Settings > API) e o modo de dados:
 
 ```bash
+VITE_DATA_SOURCE=supabase
 VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=sua-chave-anonima
 ```
 
-4. Para ter as contas de demonstração, crie em **Authentication > Users** (com "Auto Confirm User" marcado) os três usuários, um por cargo, com os e-mails e as senhas de `src/features/auth/demoAccounts.ts`. Depois rode `supabase/seed/demo_alvorada_verde.sql` parte por parte, como explicado no começo do arquivo.
+4. Para ter as contas de demonstração no banco, crie em **Authentication > Users** (com "Auto Confirm User" marcado) os três usuários, um por cargo, com os e-mails e as senhas de `src/features/auth/demoAccounts.ts`. Depois rode `supabase/seed/demo_alvorada_verde.sql` parte por parte, como explicado no começo do arquivo.
 
-```bash
-npm run dev
-```
-
-Acesse `http://localhost:5173`. Sem o `.env.local` preenchido o app não abre.
+Sem `VITE_DATA_SOURCE=supabase`, o app continua no modo de demonstração, mesmo com o `.env.local` preenchido.
 
 ## Build / deploy
 
@@ -90,7 +93,7 @@ Acesse `http://localhost:5173`. Sem o `.env.local` preenchido o app não abre.
 npm run build
 ```
 
-O resultado fica em `dist/`. As pastas `dist/` e `node_modules/` e os arquivos `*.local` não vão para o Git. O deploy é na [Vercel](https://vercel.com), que só precisa das duas variáveis `VITE_SUPABASE_*`. O `vercel.json` já redireciona todas as rotas para o `index.html`.
+O resultado fica em `dist/`. As pastas `dist/` e `node_modules/` e os arquivos `*.local` não vão para o Git. O deploy é na [Vercel](https://vercel.com). No modo de demonstração não há variável para configurar. Para usar o Supabase, defina `VITE_DATA_SOURCE=supabase` e as duas `VITE_SUPABASE_*`. O `vercel.json` já redireciona todas as rotas para o `index.html`.
 
 ## Estrutura
 
