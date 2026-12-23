@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button, Modal, Select } from '../../../components/ui'
+import { Button, Field, Modal, Select, Textarea } from '../../../components/ui'
 import type { NoticeRecipientType } from '../../../mocks/notices'
 import type { TeamMember } from '../../../mocks/teamMembers'
 import { listDepartments } from '../../departments/api'
@@ -72,43 +72,28 @@ export function NoticeFormModal({ open, onClose, onSubmit, currentUserId }: Noti
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Novo aviso" description="Deixe um recado sobre uma função em andamento." className="max-w-lg">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">Função / procedimento</label>
-          <Select
-            value={procedureId}
-            onChange={setProcedureId}
-            options={procedureOptions}
-            className="w-full"
-            triggerClassName="w-full"
-            aria-label="Função ou procedimento"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">Onde você parou</label>
-          <textarea
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex: Confirmei os dados no sistema, falta registrar a solicitação e enviar a confirmação por e-mail."
-            rows={3}
-            className="w-full resize-none rounded-md border border-border-strong bg-surface-card px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">Enviar para</label>
-          <p className="text-xs text-text-muted">Escolha uma ou mais pessoas e/ou setores. Todos recebem o mesmo aviso.</p>
+    <Modal open={open} onClose={onClose} title="Novo aviso" description="Para quem continua de onde você parou." className="max-w-xl">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Field label="Procedimento">
+          <Select value={procedureId} onChange={setProcedureId} options={procedureOptions} triggerClassName="w-full" aria-label="Procedimento" />
+        </Field>
+        <Textarea
+          required
+          label="Onde você parou"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Confirmei os dados no sistema, falta registrar a solicitação."
+          rows={3}
+        />
+        <Field label="Para quem">
           <RecipientPicker members={memberOptions} departments={departments} value={recipients} onChange={setRecipients} />
-        </div>
+        </Field>
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={saving || recipients.length === 0}>
+          <Button type="submit" disabled={saving || recipients.length === 0 || !description.trim()}>
             {saving ? 'Enviando...' : 'Enviar aviso'}
           </Button>
         </div>

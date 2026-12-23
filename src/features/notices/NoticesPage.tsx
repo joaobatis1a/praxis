@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Plus } from 'lucide-react'
-import { Button, ConfirmDialog, Skeleton, useToast } from '../../components/ui'
-import { cn } from '../../lib/cn'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import { Page, PageCall, Rows, RowsWaiting, Words } from '../../components/page'
+import { Button, ConfirmDialog, useToast } from '../../components/ui'
 import { getUserDepartment } from '../../lib/userDepartment'
 import type { Notice } from '../../mocks/notices'
 import { useAuth } from '../auth/AuthContext'
+import { Roll } from '../landing/fx/Roll'
 import { createNotice, deleteNotice, listNotices, markAsRead, replyToNotice } from './api'
-import { NoticeCard } from './components/NoticeCard'
+import { NoticeRow } from './components/NoticeRow'
 import { NoticeFormModal, type NoticeFormValues } from './components/NoticeFormModal'
 
 type Tab = 'received' | 'sent'
+
+const TABS = ['recebidos', 'enviados']
 
 export function NoticesPage() {
   const { user } = useAuth()
@@ -99,83 +99,61 @@ export function NoticesPage() {
   const visible = tab === 'received' ? received : sent
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title">Avisos</h1>
-          <p className="mt-2.5 text-base text-text-muted">Deixe um recado sobre uma função para quem vem depois de você.</p>
-        </div>
-        <Button onClick={() => setFormOpen(true)}>
-          <Plus size={16} />
-          Novo aviso
-        </Button>
-      </div>
+    <Page>
+      <PageCall
+        name="Avisos"
+        arg={
+          <i>
+            <Roll words={TABS} index={tab === 'received' ? 0 : 1} />
+          </i>
+        }
+        actions={<Button onClick={() => setFormOpen(true)}>Novo aviso</Button>}
+      >
+        <span aria-live="polite">
+          {loading
+            ? 'carregando'
+            : tab === 'received'
+              ? unreadCount > 0
+                ? `${unreadCount} ${unreadCount === 1 ? 'recado não lido' : 'recados não lidos'}`
+                : 'tudo lido'
+              : `${sent.length} ${sent.length === 1 ? 'recado enviado' : 'recados enviados'}`}
+        </span>
+      </PageCall>
 
-      <div className="relative mt-6 inline-flex rounded-md border border-border-strong bg-surface p-1">
-        {(['received', 'sent'] as const).map((t) => {
-          const isSelected = tab === t
-          return (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={cn(
-                'relative z-10 flex items-center gap-2 rounded-sm px-4 py-1.5 text-sm font-medium transition-colors',
-                isSelected ? 'text-primary-foreground' : 'text-text-secondary hover:text-text-primary',
-              )}
-            >
-              {isSelected && (
-                <motion.span
-                  layoutId="notices-tab-highlight"
-                  transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                  className="absolute inset-0 -z-10 rounded-sm bg-primary"
-                />
-              )}
-              {t === 'received' ? 'Recebidos' : 'Enviados'}
-              {t === 'received' && unreadCount > 0 && (
-                <span
-                  className={cn(
-                    'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold',
-                    isSelected ? 'bg-primary-foreground/25 text-primary-foreground' : 'bg-primary/15 text-primary',
-                  )}
-                >
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <Words
+        label="Avisos"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'received', label: 'Recebidos', count: unreadCount },
+          { value: 'sent', label: 'Enviados' },
+        ]}
+      />
 
-      <div className="mt-6">
-        {loading ? (
-          <div className="space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28" />
-            ))}
-          </div>
-        ) : visible.length === 0 ? (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 text-sm text-text-muted">
-            {tab === 'received' ? 'Nenhum aviso recebido.' : 'Você ainda não enviou nenhum aviso.'}
-          </motion.p>
-        ) : (
-          <motion.div key={tab} variants={staggerContainer} initial="hidden" animate="show" className="space-y-3">
-            <AnimatePresence mode="popLayout">
-              {visible.map((notice) => (
-                <motion.div key={notice.id} variants={staggerItem} exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }} layout>
-                  <NoticeCard
-                    notice={notice}
-                    variant={tab === 'received' ? 'received' : 'sent'}
-                    onMarkRead={tab === 'received' ? () => handleMarkRead(notice.id) : undefined}
-                    onReply={tab === 'received' ? (text) => handleReply(notice.id, text) : undefined}
-                    onDelete={() => setDeleting(notice)}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </div>
+      {loading ? (
+        <RowsWaiting rows={4} />
+      ) : visible.length === 0 ? (
+        <p className="pg-none">
+          {tab === 'received' ? 'Nenhum recado para você.' : 'Você ainda não deixou nenhum recado.'}{' '}
+          <button type="button" onClick={() => setFormOpen(true)}>
+            Escrever um aviso
+          </button>
+        </p>
+      ) : (
+        <Rows key={tab} label={tab === 'received' ? 'Avisos recebidos' : 'Avisos enviados'}>
+          {visible.map((notice, i) => (
+            <NoticeRow
+              key={notice.id}
+              index={i}
+              notice={notice}
+              variant={tab}
+              onMarkRead={tab === 'received' ? () => handleMarkRead(notice.id) : undefined}
+              onReply={tab === 'received' ? (text) => handleReply(notice.id, text) : undefined}
+              onDelete={() => setDeleting(notice)}
+            />
+          ))}
+        </Rows>
+      )}
 
       {user && <NoticeFormModal open={formOpen} onClose={() => setFormOpen(false)} onSubmit={handleCreate} currentUserId={user.id} />}
 
@@ -187,6 +165,6 @@ export function NoticesPage() {
         description="Tem certeza que deseja excluir este aviso? Essa ação não pode ser desfeita."
         confirmLabel="Excluir"
       />
-    </div>
+    </Page>
   )
 }

@@ -90,7 +90,7 @@ export async function createNotice(input: CreateNoticeInput): Promise<Notice> {
     return newNotice
   }
   const newNotice: Notice = {
-    id: `notice-${Date.now()}`,
+    id: `notice-${crypto.randomUUID()}`,
     createdAt: new Date().toISOString(),
     read: false,
     ...input,

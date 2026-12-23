@@ -61,7 +61,7 @@ export const notices: Notice[] = [
     id: 'notice-4',
     procedureId: 'proc-8',
     procedureTitle: 'Fechamento mensal financeiro',
-    description: 'Fiquem atentos ao prazo do fechamento — precisa estar consolidado até sexta.',
+    description: 'Fiquem atentos ao prazo do fechamento, precisa estar consolidado até sexta.',
     authorId: 'usr-1',
     authorName: 'Helena Prado',
     recipientType: 'department',
