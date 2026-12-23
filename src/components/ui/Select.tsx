@@ -79,9 +79,10 @@ export function Select({ value, onChange, options, className, triggerClassName, 
     const spaceAbove = rect.top
     const openUpward = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow
     const available = (openUpward ? spaceAbove : spaceBelow) - GAP - VIEWPORT_MARGIN
+    const width = Math.max(rect.width, minTriggerWidth ?? 0)
     setPosition({
-      left: rect.left,
-      width: rect.width,
+      left: Math.max(VIEWPORT_MARGIN, Math.min(rect.left, window.innerWidth - width - VIEWPORT_MARGIN)),
+      width,
       openUpward,
       top: openUpward ? rect.top - GAP : rect.bottom + GAP,
       maxHeight: Math.max(MIN_LIST_HEIGHT, Math.min(LIST_MAX_HEIGHT, available)),

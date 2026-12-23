@@ -6,6 +6,7 @@ import { Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
 import { useTheme } from '../../lib/theme-provider'
 import { getUserDepartment } from '../../lib/userDepartment'
 import { useAuth } from '../auth/AuthContext'
+import { roleNameOf } from '../auth/roleName'
 import { listNotifications } from '../notifications/api'
 import { setThemePreference } from '../settings/api'
 import { getNavItemsForRole } from './navigation'
@@ -19,12 +20,6 @@ const maintenanceNoCompanyNavItems = [
 ]
 
 const isManagement = (item: object) => 'manage' in item && item.manage === true
-
-const roleLabels: Record<string, string> = {
-  admin: 'Proprietário',
-  gestor: 'Gestor',
-  colaborador: 'Colaborador',
-}
 
 export function AppLayout() {
   const { user, maintenanceNoCompany, noCompanySession, isMaintenanceAccount, logout } = useAuth()
@@ -86,7 +81,7 @@ export function AppLayout() {
               </motion.div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-text-primary">{displayName}</p>
-                <p className="text-xs text-text-muted">{user ? roleLabels[user.role] : isMaintenanceAccount ? 'Manutenção' : 'Suporte'}</p>
+                <p className="text-xs text-text-muted">{user ? roleNameOf(user) : isMaintenanceAccount ? 'Manutenção' : 'Suporte'}</p>
               </div>
               <motion.span
                 animate={{ rotate: menuOpen ? 180 : 0 }}

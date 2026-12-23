@@ -1,13 +1,5 @@
 import { cn } from '../../lib/cn'
-
-function initialsOf(name: string) {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
-}
+import { initialsOf } from '../../lib/initials'
 
 interface AvatarProps {
   name: string

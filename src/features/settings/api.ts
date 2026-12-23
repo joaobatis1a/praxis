@@ -88,18 +88,34 @@ async function uploadAvatarFile(userId: string, file: File): Promise<string> {
   return `${data.publicUrl}?v=${Date.now()}`
 }
 
-/** Supabase mode only — company users have a profiles row, so the URL is saved there. */
+/** The demo has no file storage: the photo becomes a small data URL, light enough for localStorage. */
+async function toDataUrl(file: File): Promise<string> {
+  const image = await createImageBitmap(file)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 384
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Não foi possível ler a foto.')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, 384, 384)
+  ctx.drawImage(image, 0, 0, 384, 384)
+  image.close()
+  return canvas.toDataURL('image/jpeg', 0.86)
+}
+
+/** Company users have a profiles row, so the URL is saved there. The demo keeps the photo in the browser. */
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
+  if (!isSupabase) return toDataUrl(file)
   const avatarUrl = await uploadAvatarFile(userId, file)
   const { error: updateError } = await supabase!.from('profiles').update({ avatar_url: avatarUrl }).eq('id', userId)
   if (updateError) throw new Error(`Não foi possível salvar a foto de perfil: ${updateError.message}`)
   return avatarUrl
 }
 
-/** Supabase mode only — clears the profile's avatar_url. Leaves the file itself in storage
+/** Clears the profile's avatar_url. Leaves the file itself in storage
  * (a harmless orphan under that user's own path, overwritten on their next upload anyway)
  * rather than tracking the exact extension just to delete it. */
 export async function removeAvatar(userId: string): Promise<void> {
+  if (!isSupabase) return
   const { error } = await supabase!.from('profiles').update({ avatar_url: null }).eq('id', userId)
   if (error) throw new Error(`Não foi possível remover a foto de perfil: ${error.message}`)
 }

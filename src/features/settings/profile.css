@@ -1,0 +1,59 @@
+/* The profile is the call itself: Praxis(person) = role, department */
+.pf { --ease: cubic-bezier(0.22, 1, 0.36, 1); max-width: 1240px; margin-inline: auto; padding: 1.5rem 2.5rem 6rem; color: var(--text-primary); }
+.pf i { font-style: normal; }
+.pf-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem 3.5rem; }
+
+/* The type shrinks as the name grows, so any name fits on its own line */
+.pf-call { container-type: inline-size; font-weight: 700; line-height: 1.08; }
+.pf-call > :is(p:not(.pf-hint), .pf-result) { font-size: min(6.8rem, calc(100cqw / (var(--len) * 0.53 + 0.6))); letter-spacing: -0.05em; transition: font-size 0.5s var(--ease); animation: pf-up 0.95s var(--ease) backwards; }
+.pf-call > .pf-arg { padding-left: 0.6em; color: var(--primary); animation-delay: 90ms; } .pf-call > .pf-result { animation-delay: 180ms; }
+.pf-open, .pf-shut { display: inline-block; }
+.pf-call[data-saved='true'] .pf-open { animation: pf-close 0.8s var(--ease); --by: 0.14em; } .pf-call[data-saved='true'] .pf-shut { animation: pf-close 0.8s var(--ease); --by: -0.14em; }
+.pf-result { display: flex; align-items: baseline; gap: 0.35em; } .pf-result > div { font-size: clamp(1.3rem, 0.44em, 2.7rem); line-height: 1.25; letter-spacing: -0.04em; font-weight: 600; } .pf-result i, .pf-screens i { color: var(--text-muted); }
+
+.pf-name { position: relative; display: inline-block; max-width: 100%; }
+.pf-name > span { visibility: hidden; white-space: pre; padding-right: 0.06em; }
+.pf-name input { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: text; }
+.pf-name input:focus-visible { outline: none; }
+.pf-name::before, .pf-name::after { content: ''; position: absolute; inset: auto 0 -0.02em; height: max(2px, 0.028em); background: currentColor; }
+.pf-name::before { opacity: 0.25; } .pf-name::after { transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease); } .pf-name:is(:hover, :focus-within)::after { transform: none; }
+@layer base { .pf .pf-name input { font-size: inherit !important; } }
+.pf-hint { height: 1.5rem; margin-top: 0.7rem; font-size: 1rem; font-weight: 400; letter-spacing: 0; line-height: 1.5; color: var(--text-muted); opacity: 0; transform: translateY(-0.4rem); transition: opacity 0.3s ease, transform 0.6s var(--ease); } .pf-call:has(.pf-name input:focus) .pf-hint { opacity: 1; transform: none; }
+.pf .pf-department { height: auto; gap: 0.3rem; border: 0; border-bottom: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0; background: none; padding: 0; color: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; min-width: 0 !important; transition: border-color 0.3s ease, color 0.3s ease; } .pf .pf-department:is(:hover, :focus-visible, [aria-expanded='true']) { border-color: var(--primary); color: var(--primary); box-shadow: none; }
+
+/* The photo says what a click does */
+.pf-photo { display: grid; justify-items: center; gap: 0.9rem; animation: pf-grow 1.1s var(--ease) backwards; }
+.pf-photo > button { position: relative; display: grid; place-items: center; width: clamp(9rem, 18vw, 15.5rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #2456dc; color: #fff; font-weight: 700; cursor: pointer; }
+.pf-photo > button > * { grid-area: 1 / 1; transition: transform 0.8s var(--ease), opacity 0.35s ease, filter 0.5s ease; } .pf-photo > button > span { font-size: clamp(3.4rem, 7vw, 6rem); letter-spacing: -0.07em; } .pf-photo > button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-photo > button > .pf-photo-word { position: relative; font-size: 1.4rem; letter-spacing: -0.04em; opacity: 0; transform: translateY(2.2rem); }
+.pf-photo > button:is(:focus-visible, [data-over='true']) > span:first-child { opacity: 0; transform: translateY(-3.5rem); } .pf-photo > button:is(:focus-visible, [data-over='true']) > .pf-photo-word { opacity: 1; transform: none; } .pf-photo > button:is(:focus-visible, [data-over='true']) img { transform: scale(1.07); filter: brightness(0.45); }
+@media (hover: hover) { .pf-photo > button:hover > span:first-child { opacity: 0; transform: translateY(-3.5rem); } .pf-photo > button:hover > .pf-photo-word { opacity: 1; transform: none; } .pf-photo > button:hover img { transform: scale(1.07); filter: brightness(0.45); } .pf-touch-only { display: none; } }
+.pf-photo > button:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.pf-photo-actions { display: flex; gap: 1.2rem; min-height: 1.5rem; font-size: 1rem; font-weight: 500; color: var(--text-muted); } .pf-photo-actions button { cursor: pointer; transition: color 0.3s ease; } .pf-photo-actions button:hover { color: var(--text-primary); }
+
+/* E-mail, company, password */
+.pf-facts { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; margin-top: 2.2rem; }
+.pf-fact { display: grid; gap: 0.15rem; text-align: left; } .pf-fact > span:first-child { font-size: 1rem; color: var(--text-muted); transition: color 0.3s ease; } .pf-fact > span:last-child { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.7s var(--ease); justify-self: start; overflow-wrap: anywhere; }
+:is(a, button).pf-fact { cursor: pointer; } :is(a, button).pf-fact:is(:hover, :focus-visible) > span:first-child { color: var(--primary); } :is(a, button).pf-fact:is(:hover, :focus-visible) > span:last-child { background-size: 100% 2px; }
+
+.pf h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.025em; color: var(--text-muted); }
+
+/* The screens as words: pointing at one opens its parentheses, as the current page has in the menu */
+.pf-screens { margin-top: 5rem; }
+.pf-screens ul { display: flex; flex-wrap: wrap; gap: 0.1em 0.75em; margin-top: 1.1rem; font-size: clamp(2.1rem, 3.3vw, 3rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1.25; }
+.pf-screens li > * { position: relative; display: inline-block; transition: color 0.3s ease; } .pf-screens li > span { color: color-mix(in srgb, var(--text-primary) 24%, var(--background)); cursor: default; }
+.pf-screens li > *::before, .pf-screens li > *::after { position: absolute; top: 0; opacity: 0; transition: opacity 0.3s ease, transform 0.6s var(--ease); } .pf-screens li > *::before { content: '('; right: 100%; transform: translateX(0.35em); } .pf-screens li > *::after { content: ')'; left: 100%; transform: translateX(-0.35em); }
+.pf-screens a:is(:hover, :focus-visible) { color: var(--primary); outline: none; } .pf-screens a:is(:hover, :focus-visible)::before, .pf-screens a:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+.pf-screens > p { margin-top: 0.9rem; font-size: clamp(1.25rem, 1.9vw, 1.7rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.35; color: var(--text-secondary); }
+
+@keyframes pf-up { from { opacity: 0; transform: translateY(0.35em); } }
+@keyframes pf-grow { from { opacity: 0; transform: scale(0.86); } }
+@keyframes pf-close { 45% { transform: translateY(var(--by)); } }
+
+@media (hover: none) { .pf-hint { display: none; } }
+@media (max-width: 767px) {
+  .pf { padding: 1rem 1.25rem 4rem; } .pf-top { grid-template-columns: 1fr; gap: 1.6rem; }
+  .pf-photo { order: -1; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 1.2rem; } .pf-photo > button { width: 6.5rem; } .pf-photo > button > span { font-size: 2.6rem; } .pf-photo > button > .pf-photo-word { font-size: 0.95rem; } .pf-photo-actions { flex-direction: column; gap: 0.3rem; } .pf-photo-actions button { padding-block: 0.35rem; text-align: left; font-size: 1.05rem; }
+  .pf-facts { display: grid; gap: 1.2rem; margin-top: 1.5rem; } .pf-screens { margin-top: 3.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pf, .pf * { animation: none !important; transition-duration: 0.01ms !important; } }
