@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import logoSrc from '../../../assets/logo-praxis-mark.svg'
+import { LogoMark } from '../../../components/ui/LogoMark'
 import { Roll } from './Roll'
 
 const ARGS = ['x', 'hoje', 'módulos', 'você']
@@ -34,7 +34,7 @@ export function Header({ arg }: { arg: string }) {
     <>
       <header className="fx-header">
         <a href="#topo" className="fx-logo" aria-label="Praxis, início">
-          <img src={logoSrc} alt="" width={28} height={28} />
+          <LogoMark size={30} />
           <span aria-hidden>
             Praxis(
             <Roll words={ARGS} index={Math.max(0, ARGS.indexOf(arg))} />)

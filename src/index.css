@@ -390,3 +390,15 @@
     animation: pulse-dot 2s ease-in-out infinite;
   }
 }
+
+.logo-mark { flex: none; overflow: visible; color: #4f7df9; }
+.logo-mark-x { transform-origin: 341px 364px; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-mark-p { stroke-dasharray: 1; animation: logo-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .logo-mark-open { --shift: -26px; animation: logo-part 5s 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .logo-mark-close { --shift: 26px; animation: logo-part 5s 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .logo-mark-x { animation: logo-turn 5s 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+}
+@keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-part { 0%, 62%, 100% { transform: none; } 18%, 42% { transform: translateX(var(--shift)); } }
+@keyframes logo-turn { 0%, 12% { transform: none; } 50%, 100% { transform: rotate(180deg); } }
