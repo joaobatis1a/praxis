@@ -335,7 +335,7 @@ export async function createDocument(input: CreateDocumentInput): Promise<Librar
     return fetchDocumentById(row.id)
   }
   const newDoc: LibraryDocument = {
-    id: `doc-${Date.now()}`,
+    id: `doc-${crypto.randomUUID()}`,
     title: input.title,
     type: input.type,
     folderId: input.folderId ?? undefined,

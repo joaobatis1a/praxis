@@ -1,42 +1,5 @@
-import { Check, Folder, Library } from 'lucide-react'
 import { Modal } from '../../../components/ui'
-import { cn } from '../../../lib/cn'
 import type { FolderNode, LibraryDocument } from '../../../mocks/library'
-
-function FolderOption({
-  node,
-  depth,
-  currentFolderId,
-  onMove,
-}: {
-  node: FolderNode
-  depth: number
-  currentFolderId?: string
-  onMove: (folderId: string) => void
-}) {
-  const isCurrent = currentFolderId === node.id
-  return (
-    <>
-      <button
-        type="button"
-        disabled={isCurrent}
-        onClick={() => onMove(node.id)}
-        style={{ paddingLeft: `${depth * 20 + 12}px` }}
-        className={cn(
-          'flex w-full items-center gap-2 rounded-md py-2 pr-3 text-left text-sm transition-colors',
-          isCurrent ? 'text-primary' : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary',
-        )}
-      >
-        <Folder size={15} className="shrink-0" />
-        <span className="min-w-0 flex-1 break-words">{node.name}</span>
-        {isCurrent && <Check size={15} className="shrink-0" />}
-      </button>
-      {node.children?.map((child) => (
-        <FolderOption key={child.id} node={child} depth={depth + 1} currentFolderId={currentFolderId} onMove={onMove} />
-      ))}
-    </>
-  )
-}
 
 interface MoveDocumentModalProps {
   document: LibraryDocument | null
@@ -46,31 +9,34 @@ interface MoveDocumentModalProps {
 }
 
 export function MoveDocumentModal({ document, tree, onClose, onMove }: MoveDocumentModalProps) {
-  return (
-    <Modal
-      open={!!document}
-      onClose={onClose}
-      title="Mover documento"
-      description={document ? `Escolha para onde mover "${document.title}".` : undefined}
-    >
-      <div className="-mx-1 max-h-80 space-y-0.5 overflow-y-auto px-1">
+  const current = document?.folderId ?? null
+
+  function option(id: string | null, name: string, depth: number) {
+    const here = id === current
+    return (
+      <li key={id ?? 'raiz'} className="border-b border-border">
         <button
           type="button"
-          disabled={!document?.folderId}
-          onClick={() => onMove(null)}
-          className={cn(
-            'flex w-full items-center gap-2 rounded-md py-2 pr-3 pl-3 text-left text-sm transition-colors',
-            !document?.folderId ? 'text-primary' : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary',
-          )}
+          disabled={here}
+          onClick={() => onMove(id)}
+          style={{ paddingLeft: `${depth * 1.4}rem` }}
+          className="flex w-full items-baseline justify-between gap-4 py-2.5 text-left text-xl font-semibold tracking-[-0.035em] text-text-primary transition-colors hover:text-primary disabled:text-primary"
         >
-          <Library size={15} className="shrink-0" />
-          <span className="min-w-0 flex-1">Biblioteca (raiz)</span>
-          {!document?.folderId && <Check size={15} className="shrink-0" />}
+          {here ? `(${name})` : name}
+          {here && <span className="text-base font-normal tracking-normal text-text-muted">está aqui</span>}
         </button>
-        {tree.map((node) => (
-          <FolderOption key={node.id} node={node} depth={0} currentFolderId={document?.folderId} onMove={onMove} />
-        ))}
-      </div>
+      </li>
+    )
+  }
+
+  const branch = (node: FolderNode, depth: number): React.ReactNode[] => [option(node.id, node.name, depth), ...(node.children ?? []).flatMap((c) => branch(c, depth + 1))]
+
+  return (
+    <Modal open={!!document} onClose={onClose} title="Mover documento" description={document?.title}>
+      <ul className="border-t border-border">
+        {option(null, 'Biblioteca, fora das pastas', 0)}
+        {tree.flatMap((node) => branch(node, 0))}
+      </ul>
     </Modal>
   )
 }

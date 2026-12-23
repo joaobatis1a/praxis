@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { FileUp, X } from 'lucide-react'
-import { Button, ExternalLinksField, Modal, type ExternalLinkValue } from '../../../components/ui'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Button, ExternalLinksField, Field, FilePick, Input, Modal, PickedFile, type ExternalLinkValue } from '../../../components/ui'
 import type { DocType } from '../../../mocks/library'
 
 const UPLOADABLE_TYPES: DocType[] = ['video', 'image', 'pdf']
@@ -47,7 +46,6 @@ export function DocumentFormModal({ open, onClose, onSubmit, onSubmitBatch, fold
   const [batchFiles, setBatchFiles] = useState<File[]>([])
   const [externalLinks, setExternalLinks] = useState<ExternalLinkValue[]>([])
   const [saving, setSaving] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Driven by an explicit flag, not batchFiles.length > 1 — removing items down to just 1 left
   // must still show it as an (single-item) batch instead of silently falling back to the
@@ -67,10 +65,8 @@ export function DocumentFormModal({ open, onClose, onSubmit, onSubmitBatch, fold
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialData])
 
-  function handleFilesChange(picked: FileList | null) {
-    if (!picked || picked.length === 0) return
+  function handleFilesChange(picked: FileList) {
     const files = Array.from(picked)
-    if (fileInputRef.current) fileInputRef.current.value = ''
 
     if (!isEditing && (batchMode || files.length > 1)) {
       setBatchMode(true)
@@ -129,89 +125,43 @@ export function DocumentFormModal({ open, onClose, onSubmit, onSubmitBatch, fold
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar documento' : 'Novo documento'}
-      description={isEditing ? undefined : `Será criado em: ${folderLabel}`}
+      description={isEditing ? undefined : `Em ${folderLabel}`}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">
-            Arquivo{!isEditing && 's'} {isEditing && <span className="font-normal text-text-muted">(opcional, para substituir)</span>}
-          </label>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple={!isEditing}
-            className="hidden"
-            onChange={(e) => handleFilesChange(e.target.files)}
-          />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Field
+          label={isEditing ? 'Arquivo (opcional, para substituir)' : 'Arquivos'}
+          hint={
+            isBatch
+              ? 'Cada arquivo vira um documento, com o nome do arquivo como título.'
+              : !fileName
+                ? undefined
+                : canPreviewInApp
+                  ? 'Dá para ver este arquivo aqui dentro.'
+                  : 'Este tipo não abre aqui dentro: fica só o nome. Para abrir o conteúdo, coloque um link externo.'
+          }
+        >
           {isBatch ? (
-            <div className="space-y-1.5">
+            <>
               {batchFiles.map((f, i) => (
-                <div key={`${f.name}-${i}`} className="flex items-center justify-between rounded-md border border-border-strong bg-surface-card px-3 py-2">
-                  <span className="text-sm text-text-primary">{f.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeBatchFile(i)}
-                    aria-label="Remover arquivo"
-                    className="shrink-0 rounded-md p-1 text-text-muted hover:bg-surface-hover hover:text-text-primary"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
+                <PickedFile key={`${f.name}-${i}`} name={f.name} onRemove={() => removeBatchFile(i)} />
               ))}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-surface py-2 text-xs font-medium text-text-muted transition-colors hover:border-primary hover:text-primary"
-              >
-                <FileUp size={14} />
-                Adicionar mais arquivos
-              </button>
-            </div>
+              <FilePick multiple onPick={handleFilesChange}>
+                Escolher mais arquivos
+              </FilePick>
+            </>
           ) : fileName ? (
-            <div className="flex items-center justify-between rounded-md border border-border-strong bg-surface-card px-3 py-2.5">
-              <span className="text-sm text-text-primary">{fileName}</span>
-              <button
-                type="button"
-                onClick={removeFile}
-                aria-label="Remover arquivo"
-                className="shrink-0 rounded-md p-1 text-text-muted hover:bg-surface-hover hover:text-text-primary"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            <PickedFile name={fileName} onRemove={removeFile} />
           ) : (
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-surface py-6 text-text-muted transition-colors hover:border-primary hover:text-primary"
-            >
-              <FileUp size={20} />
-              <span className="text-sm">{isEditing ? 'Clique para escolher um arquivo' : 'Clique para escolher um ou mais arquivos'}</span>
-            </button>
+            <FilePick multiple={!isEditing} onPick={handleFilesChange}>
+              {isEditing ? 'Escolher um arquivo' : 'Escolher um ou mais arquivos'}
+            </FilePick>
           )}
-          <p className="text-xs text-text-muted">
-            {isBatch
-              ? 'Cada arquivo vira um documento separado, com o nome do arquivo como título.'
-              : canPreviewInApp
-                ? 'Vídeo, imagem e PDF ficam disponíveis para visualizar direto na página do documento.'
-                : 'Este tipo de arquivo ainda não pode ser visualizado dentro do site, só o nome fica salvo como referência. Use o link externo abaixo se quiser que dê para abrir o conteúdo.'}
-          </p>
-        </div>
+        </Field>
 
         {!isBatch && (
           <>
+            <Input required label="Título" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Manual de Integração" />
             <ExternalLinksField value={externalLinks} onChange={setExternalLinks} />
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-text-primary">Título</label>
-              <input
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="h-10 rounded-md border border-border-strong bg-surface-card px-3 text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
-                placeholder="Ex: Manual de Integração"
-              />
-            </div>
           </>
         )}
 
