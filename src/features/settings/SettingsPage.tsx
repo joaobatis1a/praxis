@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, Bell, Building2, Camera, Image, LifeBuoy, LogOut, Save, Tags, Trash2, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { Button, Card, ConfirmDialog, ImageCropModal, Input, Modal, Skeleton, Switch, useToast } from '../../components/ui'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Count, EditableArg, Key, Keys, Page, PageCall, Part, RowsWaiting, WordField } from '../../components/page'
+import { Button, ConfirmDialog, Input, Modal, useToast } from '../../components/ui'
 import type { TeamMember } from '../../mocks/teamMembers'
 import type { NotificationType } from '../../mocks/notifications'
 import type { Role } from '../auth/types'
@@ -11,153 +9,10 @@ import { useAuth } from '../auth/AuthContext'
 import { isDemoEmail } from '../auth/demoAccounts'
 import { addDepartment, deleteDepartment, listDepartments } from '../departments/api'
 import { deleteUser, listUsers } from '../users/api'
-import {
-  deleteCompany,
-  getCompany,
-  getNotificationPreferences,
-  leaveCompany,
-  removeCompanyLogo,
-  setNotificationPreference,
-  updateCompany,
-  uploadCompanyLogo,
-} from './api'
+import { deleteCompany, getCompany, getNotificationPreferences, leaveCompany, setNotificationPreference, updateCompany } from './api'
+import { LogoField } from './components/LogoField'
 
-function CompanyLogoField({
-  companyId,
-  logoUrl,
-  onUpdated,
-}: {
-  companyId: string
-  logoUrl: string | null
-  onUpdated: (logoUrl: string | null) => void
-}) {
-  const { toast } = useToast()
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [uploading, setUploading] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [viewing, setViewing] = useState(false)
-  const [cropFile, setCropFile] = useState<File | null>(null)
-
-  function handleFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    setCropFile(file)
-  }
-
-  async function handleCropConfirm(file: File) {
-    setCropFile(null)
-    setUploading(true)
-    try {
-      const url = await uploadCompanyLogo(companyId, file)
-      onUpdated(url)
-      toast('Logo atualizada.')
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Não foi possível enviar a logo.', 'error')
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  async function handleRemove() {
-    setMenuOpen(false)
-    setUploading(true)
-    try {
-      await removeCompanyLogo(companyId)
-      onUpdated(null)
-      toast('Logo removida.')
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Não foi possível remover a logo.', 'error')
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  return (
-    <div className="relative inline-block">
-      <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
-        {logoUrl ? (
-          <img src={logoUrl} alt="Logo da empresa" className="h-full w-full object-contain p-1.5" />
-        ) : (
-          <Building2 size={22} className="text-text-muted" />
-        )}
-      </div>
-      <button
-        type="button"
-        onClick={() => setMenuOpen((v) => !v)}
-        disabled={uploading}
-        aria-label="Opções da logo da empresa"
-        className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-surface-card bg-primary text-white transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
-      >
-        <Camera size={12} />
-      </button>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
-
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -8, transition: { duration: 0.12 } }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="absolute left-0 top-full z-20 mt-2 w-44 rounded-lg border border-border bg-surface-card p-1.5 shadow-[var(--shadow-level-2)]"
-            >
-              {logoUrl && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setViewing(true)
-                  }}
-                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                >
-                  <Image size={16} />
-                  Ver logo
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  inputRef.current?.click()
-                }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-              >
-                <Camera size={16} />
-                {logoUrl ? 'Trocar logo' : 'Enviar logo'}
-              </button>
-              {logoUrl && (
-                <button
-                  type="button"
-                  onClick={handleRemove}
-                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-error hover:bg-error-bg"
-                >
-                  <Trash2 size={16} />
-                  Remover logo
-                </button>
-              )}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      <Modal open={viewing} onClose={() => setViewing(false)} title="Logo da empresa">
-        {logoUrl && <img src={logoUrl} alt="Logo da empresa" className="mx-auto max-h-[60vh] w-auto rounded-md object-contain" />}
-      </Modal>
-
-      <ImageCropModal
-        file={cropFile}
-        open={!!cropFile}
-        onCancel={() => setCropFile(null)}
-        onConfirm={handleCropConfirm}
-        shape="square"
-        title="Ajustar logo da empresa"
-      />
-    </div>
-  )
-}
+const KEY_WORDS: [string, string] = ['desligada', 'ligada']
 
 const notificationTypeInfo: Record<NotificationType, { label: string; description: string; roles?: Role[] }> = {
   aviso: { label: 'Avisos', description: 'Quando você recebe um aviso de alguém ou do seu setor.' },
@@ -191,7 +46,7 @@ export function SettingsPage() {
 
   const [companyName, setCompanyName] = useState('')
   const [companyLogoUrl, setCompanyLogoUrl] = useState<string | null>(null)
-  const [savingCompany, setSavingCompany] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   const [allMembers, setAllMembers] = useState<TeamMember[]>([])
   const [deleting, setDeleting] = useState(false)
@@ -206,9 +61,9 @@ export function SettingsPage() {
 
   const [departmentsList, setDepartmentsList] = useState<string[]>([])
   const [loadingDepartments, setLoadingDepartments] = useState(true)
-  const [newDepartment, setNewDepartment] = useState('')
-  const [savingDepartment, setSavingDepartment] = useState(false)
-  const [removingDepartment, setRemovingDepartment] = useState<string | null>(null)
+  const [chosenDepartment, setChosenDepartment] = useState<string | null>(null)
+  const [addingDepartment, setAddingDepartment] = useState(false)
+  const [removingDepartment, setRemovingDepartment] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -253,39 +108,39 @@ export function SettingsPage() {
     )
   }
 
-  async function handleSaveCompany() {
-    setSavingCompany(true)
-    await updateCompany({ name: companyName.trim() })
-    setSavingCompany(false)
-    toast('Dados da empresa atualizados.')
+  async function handleSaveCompany(name: string) {
+    try {
+      await updateCompany({ name })
+      setCompanyName(name)
+      setSaved(true)
+      toast('Nome da empresa atualizado.')
+      return true
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Não foi possível salvar o nome.', 'error')
+      return false
+    }
   }
 
-  async function handleAddDepartment(e: FormEvent) {
-    e.preventDefault()
-    if (!newDepartment.trim()) return
-    setSavingDepartment(true)
+  async function handleAddDepartment(name: string) {
+    setAddingDepartment(false)
     try {
-      const updated = await addDepartment(newDepartment)
-      setDepartmentsList(updated)
-      setNewDepartment('')
-      toast('Departamento adicionado.')
+      setDepartmentsList(await addDepartment(name))
+      toast(`${name} entrou nos departamentos.`)
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Não foi possível adicionar o departamento.', 'error')
-    } finally {
-      setSavingDepartment(false)
     }
   }
 
   async function handleRemoveDepartment(name: string) {
-    setRemovingDepartment(name)
+    setRemovingDepartment(true)
     try {
-      const updated = await deleteDepartment(name)
-      setDepartmentsList(updated)
-      toast('Departamento removido.', 'error')
+      setDepartmentsList(await deleteDepartment(name))
+      setChosenDepartment(null)
+      toast(`${name} saiu dos departamentos.`, 'error')
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Não foi possível remover o departamento.', 'error')
     } finally {
-      setRemovingDepartment(null)
+      setRemovingDepartment(false)
     }
   }
 
@@ -336,201 +191,136 @@ export function SettingsPage() {
   const adminCount = allMembers.filter((m) => m.role === 'admin').length
   const isOnlyAdmin = user.role === 'admin' && adminCount <= 1
 
+  const isOwner = user.role === 'admin'
+  const on = visibleTypes.filter((type) => !disabledTypes.includes(type)).length
+
   return (
-    <div className="mx-auto max-w-[1280px] p-6 lg:p-8">
-      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="page-title">
-        Configurações
-      </motion.h1>
-      <p className="mt-2.5 text-base text-text-muted">Gerencie notificações{user.role === 'admin' ? ', a empresa e os departamentos' : ''}.</p>
+    <Page>
+      <PageCall
+        name="Configurações"
+        arg={isOwner && companyName ? <EditableArg value={companyName} onSave={handleSaveCompany} label="Nome da empresa" /> : isOwner ? 'empresa' : user.name.split(' ')[0]}
+        saved={saved}
+        onSavedEnd={() => setSaved(false)}
+      >
+        {loadingPrefs ? (
+          <span>carregando</span>
+        ) : (
+          <span aria-live="polite">
+            <Count value={on} /> de {visibleTypes.length} notificações ligadas
+          </span>
+        )}
+      </PageCall>
+      {isOwner && user.companyId && <LogoField companyId={user.companyId} logoUrl={companyLogoUrl} onUpdated={setCompanyLogoUrl} />}
 
-      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 space-y-6 xl:columns-2 xl:gap-6 xl:space-y-0">
-        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-          <Card>
-            <div className="flex items-center gap-2">
-              <Bell size={18} className="text-primary" />
-              <h2 className="text-base font-semibold text-text-primary">Notificações</h2>
-            </div>
-            <p className="mt-1 text-sm text-text-muted">Escolha quais avisos você quer receber no sino de notificações.</p>
-            {loadingPrefs ? (
-              <div className="mt-4 space-y-3">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10" />
-                ))}
-              </div>
+      {loadingPrefs ? (
+        <RowsWaiting rows={5} />
+      ) : (
+        <Keys size="small">
+          {visibleTypes.map((type) => (
+            <Key
+              key={type}
+              label={notificationTypeInfo[type].label}
+              about={notificationTypeInfo[type].description}
+              on={!disabledTypes.includes(type)}
+              words={KEY_WORDS}
+              onChange={(enabled) => handleToggleType(type, enabled)}
+            />
+          ))}
+        </Keys>
+      )}
+
+      {isOwner && (
+        <Part
+          title={
+            <>
+              Departamentos(<i>{chosenDepartment ?? 'setores'}</i>) <em>= {loadingDepartments ? 'carregando' : departmentsList.length}</em>
+            </>
+          }
+        >
+          <p>Os setores usados em colaboradores, procedimentos e avisos.</p>
+          <div role="group" aria-label="Departamentos" className="pg-words mt-3!">
+            {departmentsList.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="pg-word"
+                aria-pressed={name === chosenDepartment}
+                onClick={() => setChosenDepartment(name === chosenDepartment ? null : name)}
+              >
+                {name}
+              </button>
+            ))}
+            {addingDepartment ? (
+              <WordField placeholder="nome do setor" label="Nome do novo departamento" onSubmit={handleAddDepartment} onCancel={() => setAddingDepartment(false)} />
             ) : (
-              <div className="mt-4 divide-y divide-border">
-                {visibleTypes.map((type) => (
-                  <div key={type} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">{notificationTypeInfo[type].label}</p>
-                      <p className="text-xs text-text-muted">{notificationTypeInfo[type].description}</p>
-                    </div>
-                    <Switch checked={!disabledTypes.includes(type)} onChange={(e) => handleToggleType(type, e.target.checked)} />
-                  </div>
-                ))}
-              </div>
+              <span className="pg-word-acts">
+                <button type="button" className="pg-do" onClick={() => setAddingDepartment(true)}>
+                  Novo departamento
+                </button>
+                {chosenDepartment && (
+                  <button type="button" className="pg-do" data-danger disabled={removingDepartment} onClick={() => handleRemoveDepartment(chosenDepartment)}>
+                    Remover {chosenDepartment}
+                  </button>
+                )}
+              </span>
             )}
-          </Card>
-        </motion.div>
+          </div>
+        </Part>
+      )}
 
-        {user.role === 'admin' && (
-          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-            <Card>
-              <div className="flex items-center gap-2">
-                <Building2 size={18} className="text-primary" />
-                <h2 className="text-base font-semibold text-text-primary">Empresa</h2>
-              </div>
-              <div className="mt-4 space-y-4">
-                {user.companyId && (
-                  <CompanyLogoField companyId={user.companyId} logoUrl={companyLogoUrl} onUpdated={setCompanyLogoUrl} />
-                )}
-                <Input label="Nome da empresa" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
-                <div className="flex justify-end">
-                  <Button onClick={handleSaveCompany} disabled={savingCompany || !companyName.trim()}>
-                    <Save size={16} />
-                    {savingCompany ? 'Salvando...' : 'Salvar empresa'}
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
-        )}
+      <ul className="pg-calls mt-16!" data-stack>
+        <li style={{ '--n': 0 } as CSSProperties}>
+          <Link to="/suporte">
+            <span>
+              Suporte(<i>Praxis</i>)
+            </span>
+            <span>= mensagens e WhatsApp</span>
+          </Link>
+        </li>
+      </ul>
 
-        {user.role === 'admin' && (
-          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-            <Card>
-              <div className="flex items-center gap-2">
-                <Tags size={18} className="text-primary" />
-                <h2 className="text-base font-semibold text-text-primary">Departamentos</h2>
-              </div>
-              <p className="mt-1 text-sm text-text-muted">Defina os setores usados ao cadastrar colaboradores, procedimentos e avisos.</p>
-
-              {loadingDepartments ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-7 w-24" />
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {departmentsList.map((dept) => (
-                    <span
-                      key={dept}
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface py-0.5 pl-2.5 pr-1.5 text-xs font-semibold text-text-secondary"
-                    >
-                      {dept}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveDepartment(dept)}
-                        disabled={removingDepartment === dept}
-                        aria-label={`Remover ${dept}`}
-                        className="rounded-full p-0.5 text-text-muted transition-colors hover:bg-error-bg hover:text-error disabled:pointer-events-none disabled:opacity-50"
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                  {departmentsList.length === 0 && <p className="text-sm text-text-muted">Nenhum departamento cadastrado.</p>}
-                </div>
-              )}
-
-              <form onSubmit={handleAddDepartment} className="mt-4 flex gap-2">
-                <div className="flex-1">
-                  <Input
-                    value={newDepartment}
-                    onChange={(e) => setNewDepartment(e.target.value)}
-                    placeholder="Ex: Marketing"
-                    aria-label="Novo departamento"
-                  />
-                </div>
-                <Button type="submit" variant="secondary" disabled={savingDepartment || !newDepartment.trim()}>
-                  {savingDepartment ? 'Adicionando...' : 'Adicionar'}
-                </Button>
-              </form>
-            </Card>
-          </motion.div>
-        )}
-
-        <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-          <Card>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <LifeBuoy size={18} className="text-primary" />
-                  <h2 className="text-base font-semibold text-text-primary">Suporte</h2>
-                </div>
-                <p className="mt-1 text-sm text-text-muted">Fale com a equipe Praxis ou acompanhe seus chamados.</p>
-              </div>
-              <Button variant="secondary" onClick={() => navigate('/suporte')} className="shrink-0">
-                Abrir suporte
-              </Button>
-            </div>
-          </Card>
-        </motion.div>
-
-        {!isDemoEmail(user.email) && (
-          <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">
-            <Card className="border-error/30">
-              <div className="flex items-center gap-2">
-                <AlertTriangle size={18} className="text-error" />
-                <h2 className="text-base font-semibold text-text-primary">Zona de perigo</h2>
-              </div>
-
-              {isOnlyAdmin && (
-                <div className="mt-4 flex flex-col items-start gap-3 rounded-md border border-warning/30 bg-warning-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-warning-foreground">
-                    Você é o único administrador. Promova outra pessoa antes de sair ou excluir sua conta.
-                  </p>
-                  <Button variant="secondary" onClick={() => navigate('/usuarios')} className="shrink-0">
-                    Ir para Usuários
-                  </Button>
-                </div>
-              )}
-
-              <div className="mt-4 divide-y divide-error/15">
-                {!isOnlyAdmin && (
-                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">Sair da empresa</p>
-                      <p className="text-xs text-text-muted">Seu login continua ativo.</p>
-                    </div>
-                    <Button variant="secondary" onClick={() => setConfirmingLeaveCompany(true)} className="shrink-0">
-                      <LogOut size={16} />
-                      Sair
-                    </Button>
-                  </div>
-                )}
-
-                {user.role === 'admin' && (
-                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">Excluir empresa</p>
-                      <p className="text-xs text-text-muted">Apaga tudo, inclusive as contas de todos os colaboradores.</p>
-                    </div>
-                    <Button variant="destructive" onClick={() => setConfirmingDeleteCompany(true)} className="shrink-0">
-                      <Trash2 size={16} />
-                      Excluir
-                    </Button>
-                  </div>
-                )}
-
-                {!isOnlyAdmin && (
-                  <div className="flex flex-col items-start gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">Excluir minha conta</p>
-                      <p className="text-xs text-text-muted">Ação permanente.</p>
-                    </div>
-                    <Button variant="destructive" onClick={() => setConfirmingDelete(true)} className="shrink-0">
-                      <Trash2 size={16} />
-                      Excluir
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Card>
-          </motion.div>
-        )}
-      </motion.div>
+      {!isDemoEmail(user.email) && (
+        <Part title="Sair ou excluir">
+          {isOnlyAdmin && (
+            <p>
+              Só você administra esta empresa. Para sair ou excluir sua conta, antes{' '}
+              <Link to="/usuarios" className="font-semibold text-primary underline underline-offset-4">
+                promova outra pessoa
+              </Link>
+              .
+            </p>
+          )}
+          <ul className="sheet-links">
+            {!isOnlyAdmin && (
+              <li>
+                <span>Sair da empresa</span>
+                <small className="hidden sm:block">seu login continua ativo</small>
+                <button type="button" className="pg-do" onClick={() => setConfirmingLeaveCompany(true)} aria-label="Sair da empresa">
+                  Sair
+                </button>
+              </li>
+            )}
+            {isOwner && (
+              <li>
+                <span>Excluir a empresa</span>
+                <small className="hidden sm:block">apaga tudo, inclusive as contas da equipe</small>
+                <button type="button" className="pg-do" data-danger onClick={() => setConfirmingDeleteCompany(true)} aria-label="Excluir a empresa">
+                  Excluir
+                </button>
+              </li>
+            )}
+            {!isOnlyAdmin && (
+              <li>
+                <span>Excluir minha conta</span>
+                <small className="hidden sm:block">não tem volta</small>
+                <button type="button" className="pg-do" data-danger onClick={() => setConfirmingDelete(true)} aria-label="Excluir minha conta">
+                  Excluir
+                </button>
+              </li>
+            )}
+          </ul>
+        </Part>
+      )}
 
       <ConfirmDialog
         open={confirmingDelete}
@@ -562,12 +352,7 @@ export function SettingsPage() {
         className="max-w-sm"
       >
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">
-              Digite <span className="font-semibold">{companyName}</span> para confirmar
-            </label>
-            <Input value={deleteCompanyConfirmText} onChange={(e) => setDeleteCompanyConfirmText(e.target.value)} />
-          </div>
+          <Input label={`Digite ${companyName} para confirmar`} value={deleteCompanyConfirmText} onChange={(e) => setDeleteCompanyConfirmText(e.target.value)} />
           <div className="flex justify-end gap-2 pt-1">
             <Button
               type="button"
@@ -591,6 +376,6 @@ export function SettingsPage() {
           </div>
         </div>
       </Modal>
-    </div>
+    </Page>
   )
 }
