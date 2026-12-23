@@ -1,46 +1,53 @@
 # Praxis
 
-**Sistema de gestão do conhecimento da empresa: documentos, procedimentos e avisos num só lugar** · React · TypeScript · Supabase
+**O que a equipe sabe, fica: documentos, procedimentos e avisos da empresa num só lugar** · React · TypeScript · Supabase
 
 [![Site no ar](https://img.shields.io/badge/site-online-FBBF24?style=flat-square)](https://praxis-ged.vercel.app)
 [![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3675B8?style=flat-square)](LICENSE)
 
-O Praxis reúne o que a equipe precisa saber: biblioteca de documentos, procedimentos com checklist, avisos de passagem de turno e suporte. É para empresas que perdem conhecimento quando alguém sai ou o turno troca. Cada empresa fica isolada no banco, e cada cargo vê só os módulos liberados para ele.
+O Praxis é um sistema de gestão do conhecimento para empresas que perdem informação quando alguém sai ou o turno troca. Ele junta biblioteca de documentos, procedimentos com checklist e avisos de passagem de turno. Cada empresa fica isolada no banco, e cada cargo vê só o que foi liberado para ele.
 
 🔗 **Site no ar:** [praxis-ged.vercel.app](https://praxis-ged.vercel.app)
 
-![Página inicial do Praxis no computador e no celular](docs/img/preview.png)
+![Página inicial do Praxis, com a frase "Praxis(primeiro dia) = ninguém perdido", no computador e no celular](docs/img/preview.png)
 
 ## Sobre
 
-Nasceu de um problema real da minha rotina no Grupo ACLF: falta de padronização e de centralização dos processos, o que atrasava a integração de quem chegava. Projetei a solução, modelei o banco e construí sozinho, do zero até a publicação.
+Nasceu de um problema da minha rotina no Grupo ACLF: processos sem padrão e espalhados, o que atrasava a integração de quem chegava. Projetei a solução, modelei o banco e construí sozinho, do zero até a publicação.
 
 - Várias empresas no mesmo sistema, cada uma isolada por Row Level Security no Postgres
 - 3 cargos (proprietário, gestor e colaborador) e 6 módulos que o proprietário liga ou desliga por cargo
 - Entrada de novos membros por código de convite, que expira em 5 minutos
-- Biblioteca com pastas, favoritos, histórico de versões e envio de vídeo, imagem e PDF, ou link externo
-- Procedimentos com checklist por etapas, responsável, tempo estimado, vídeo ou links e anexos, visíveis só para o departamento responsável (o proprietário vê todos)
-- Avisos para uma pessoa ou para um setor inteiro, com resposta e marcação de lido
+- Biblioteca com pastas, favoritos, histórico de versões e links externos (PDF, vídeo e imagem abrem dentro do app)
+- Procedimentos com checklist por etapas, responsável, tempo estimado, anexos e links, visíveis só para o departamento responsável (o proprietário vê todos)
+- Avisos para uma pessoa ou um setor inteiro, com resposta e marcação de lido
 - Central de notificações com preferência por tipo de aviso
 - Atividade: quem mudou o quê e quando, com filtro por tipo
-- Suporte com chamados e chat entre o usuário e a administração
+- Suporte com chamados e conversa entre o usuário e a administração
 - Painel de manutenção para a equipe do sistema cuidar das empresas cadastradas
 - Tema claro e escuro, e instalação como aplicativo (PWA)
 
 ## Contas de demonstração
 
-A tela de entrada (`/login`) tem um cartão por cargo, de uma empresa fictícia, a **Alvorada Verde Incorporações**. Um clique e você está dentro, como proprietária, gestor ou colaboradora. Os dados são inventados e podem mudar a qualquer momento.
+A tela de entrada (`/login`) não tem formulário: é um clique por pessoa, na empresa fictícia **Alvorada Verde Incorporações**. Os dados são inventados e podem mudar a qualquer momento.
 
-O login por e-mail e senha, usado pela equipe de suporte, fica na rota `/acesso`, sem link em nenhuma tela.
+| Entrar como | Cargo | Telas |
+|---|---|---|
+| `Praxis(Helena)` | proprietária | 8 |
+| `Praxis(Rafael)` | gestor | 7 |
+| `Praxis(Lívia)` | colaboradora | 5 |
+
+O login por e-mail e senha, usado pela equipe de suporte, fica na rota `/acesso`, sem link na página inicial nem na tela de entrada.
 
 ## Decisões de projeto
 
+- A página inicial fala em funções, como o nome: entra uma situação, sai o resultado (`Praxis(primeiro dia) = ninguém perdido`). O tom da página muda conforme a seção lida.
 - O isolamento entre empresas é regra do banco (RLS), não filtro do front-end. No modo de demonstração não há banco, então essa regra não se aplica ali.
-- O mesmo código roda em dois modos: demonstração (padrão, com dados em memória que voltam ao estado inicial ao recarregar) e Supabase (`VITE_DATA_SOURCE=supabase`). A conexão fica no código, desligada por padrão.
+- O mesmo código roda em dois modos: demonstração (padrão, com dados em memória que voltam ao estado inicial ao recarregar) e Supabase (`VITE_DATA_SOURCE=supabase`). A conexão fica desligada por padrão.
+- A rolagem suave da página inicial desliga para quem pede menos movimento no sistema.
 - Texto nunca é cortado com reticências. Os cartões quebram a linha e crescem.
-- Os vídeos da landing são gravações do próprio app, feitas com Playwright e comprimidas em VP9.
 
 ## Stack
 
@@ -50,8 +57,9 @@ O login por e-mail e senha, usado pela equipe de suporte, fica na rota `/acesso`
 - **[Supabase](https://supabase.com)**: Postgres, autenticação, armazenamento de arquivos e tempo real
 - **[React Router](https://reactrouter.com)**: rotas
 - **[Framer Motion](https://www.framer.com/motion)** e **[Recharts](https://recharts.org)**: animações e gráficos
+- **[Lenis](https://lenis.darkroom.engineering)**: rolagem da página inicial
 
-Não há servidor próprio. No modo Supabase, o front-end fala direto com o banco, protegido pelas regras dele. No modo de demonstração não há chamada de rede.
+Não há servidor próprio. No modo Supabase, o front-end fala direto com o banco, protegido pelas regras dele. No modo de demonstração não há chamada ao banco.
 
 ## Requisitos
 
@@ -69,7 +77,7 @@ npm install
 npm run dev
 ```
 
-Acesse `http://localhost:5173` e escolha um cartão na tela de entrada. Os dados são de demonstração e voltam ao estado inicial ao recarregar a página.
+Acesse `http://localhost:5173` e entre com uma das três pessoas. Os dados voltam ao estado inicial ao recarregar a página.
 
 ### Conectar ao Supabase (opcional)
 
@@ -101,12 +109,13 @@ O resultado fica em `dist/`. As pastas `dist/` e `node_modules/` e os arquivos `
 praxis/
 ├── docs/
 │   ├── img/              # captura de tela do README
-│   └── recording-kit/    # scripts que gravaram os vídeos da landing
+│   └── recording-kit/    # scripts de referência: gravar e auditar telas com Playwright
 ├── public/               # ícones, manifesto do PWA e service worker
 ├── src/
 │   ├── components/ui/    # componentes de interface reutilizáveis
-│   ├── features/         # um módulo por pasta (library, procedures, notices...)
+│   ├── features/         # um módulo por pasta (landing, library, procedures...)
 │   ├── lib/              # cliente do Supabase, tema e utilitários
+│   ├── mocks/            # dados da demonstração, em memória
 │   └── pages/            # página interna do design system
 └── supabase/
     ├── migrations/       # banco, regras de acesso e funções, em ordem
@@ -117,7 +126,7 @@ praxis/
 
 - ✅ Biblioteca, procedimentos, avisos, notificações, atividade e suporte
 - ✅ Cargos e permissões, departamentos configuráveis e painel de manutenção
-- ✅ Contas de demonstração e landing page
+- ✅ Contas de demonstração e página inicial
 - 🚧 Manual de uso para cada cargo
 
 ## Créditos
