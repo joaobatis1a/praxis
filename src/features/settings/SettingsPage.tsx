@@ -4,8 +4,8 @@ import { AlertTriangle, Bell, Building2, Camera, Image, LifeBuoy, LogOut, Save, 
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, ConfirmDialog, ImageCropModal, Input, Modal, Skeleton, Switch, useToast } from '../../components/ui'
 import { staggerContainer, staggerItem } from '../../lib/motionVariants'
-import type { TeamMember } from '../users/types'
-import type { NotificationType } from '../notifications/types'
+import type { TeamMember } from '../../mocks/teamMembers'
+import type { NotificationType } from '../../mocks/notifications'
 import type { Role } from '../auth/types'
 import { useAuth } from '../auth/AuthContext'
 import { isDemoEmail } from '../auth/demoAccounts'
@@ -212,7 +212,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     if (!user) return
-    getNotificationPreferences().then((types) => {
+    getNotificationPreferences(user.id).then((types) => {
       setDisabledTypes(types)
       setLoadingPrefs(false)
     })
@@ -245,7 +245,7 @@ export function SettingsPage() {
 
   async function handleToggleType(type: NotificationType, enabled: boolean) {
     if (!user) return
-    const updated = await setNotificationPreference(type, enabled)
+    const updated = await setNotificationPreference(user.id, type, enabled)
     setDisabledTypes(updated)
     toast(
       enabled ? `Notificações de "${notificationTypeInfo[type].label}" ativadas.` : `Notificações de "${notificationTypeInfo[type].label}" desativadas.`,
@@ -338,10 +338,10 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] p-6 lg:p-8">
-      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
+      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="page-title">
         Configurações
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">Gerencie notificações{user.role === 'admin' ? ', a empresa e os departamentos' : ''}.</p>
+      <p className="mt-2.5 text-base text-text-muted">Gerencie notificações{user.role === 'admin' ? ', a empresa e os departamentos' : ''}.</p>
 
       <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 space-y-6 xl:columns-2 xl:gap-6 xl:space-y-0">
         <motion.div variants={staggerItem} className="xl:mb-6 xl:break-inside-avoid">

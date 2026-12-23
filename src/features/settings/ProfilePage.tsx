@@ -180,7 +180,6 @@ function ProfileHero({
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: 'radial-gradient(ellipse 55% 130% at 100% 0%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent)' }}
       />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -236,6 +235,7 @@ function PasswordCard({ className }: { className?: string }) {
     }
     setSaving(true)
     try {
+      if (!supabase) throw new Error('A troca de senha não está disponível na demonstração.')
       // Anyone with an open session could otherwise set a brand-new password with zero proof of
       // knowing the current one (e.g. a shared/unlocked device) — re-authenticating first closes
       // that gap without needing any new infra (no email/SMTP dependency).
@@ -388,10 +388,10 @@ export function ProfilePage() {
     const displayName = noCompanySession?.name ?? ''
     return (
       <div className="mx-auto max-w-[1200px] p-6 lg:p-8">
-        <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
+        <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="page-title">
           Meu perfil
         </motion.h1>
-        <p className="mt-1 text-sm text-text-muted">Seus dados pessoais de acesso.</p>
+        <p className="mt-2.5 text-base text-text-muted">Seus dados pessoais de acesso.</p>
 
         <div className="mt-6 space-y-6">
           <ProfileHero
@@ -435,10 +435,10 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-[1200px] p-6 lg:p-8">
-      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-bold text-text-primary">
+      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="page-title">
         Meu perfil
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">Seus dados, sua foto e a segurança da sua conta.</p>
+      <p className="mt-2.5 text-base text-text-muted">Seus dados, sua foto e a segurança da sua conta.</p>
 
       <div className="mt-6 space-y-6">
         <ProfileHero
