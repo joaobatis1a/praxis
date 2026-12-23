@@ -248,7 +248,7 @@ interface FolderTreeProps extends TreeActions {
 export function FolderTree({ nodes, selectedId, onSelect, onAddFolder, onRenameFolder, onRequestDelete }: FolderTreeProps) {
   return (
     <div>
-      <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-text-muted">Categorias</p>
+      <p className="mb-1 px-3 text-sm font-medium text-text-muted">Categorias</p>
 
       <nav className="space-y-0.5">
         <div

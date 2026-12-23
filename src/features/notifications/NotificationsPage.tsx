@@ -93,8 +93,8 @@ export function NotificationsPage() {
     <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Central de Notificações</h1>
-          <p className="mt-1 text-sm text-text-muted">
+          <h1 className="page-title">Notificações</h1>
+          <p className="mt-2.5 text-base text-text-muted">
             {unreadCount > 0 ? `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}` : 'Tudo em dia por aqui.'}
           </p>
         </div>

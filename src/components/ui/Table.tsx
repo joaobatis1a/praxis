@@ -3,14 +3,14 @@ import { cn } from '../../lib/cn'
 
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-border">
+    <div className="w-full overflow-x-auto rounded-lg bg-surface-card">
       <table className={cn('w-full border-collapse text-left text-sm', className)} {...props} />
     </div>
   )
 }
 
 export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('bg-surface', className)} {...props} />
+  return <thead className={cn('border-b border-border', className)} {...props} />
 }
 
 export const TableBody = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(
@@ -29,7 +29,7 @@ export function TableHeaderCell({ className, ...props }: ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        'px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-muted',
+        'px-5 py-4 text-sm font-medium text-text-muted',
         className,
       )}
       {...props}
@@ -38,5 +38,5 @@ export function TableHeaderCell({ className, ...props }: ThHTMLAttributes<HTMLTa
 }
 
 export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('px-4 py-3 text-text-secondary', className)} {...props} />
+  return <td className={cn('px-5 py-4 text-text-secondary', className)} {...props} />
 }

@@ -25,7 +25,7 @@ export function ProcedureCard({ procedure, canManage, onOpen, onEdit, onDelete }
     <Card
       className={cn(
         'group flex flex-col',
-        isCompleted && 'border border-amber-400/50 bg-amber-400/[0.04] shadow-[0_0_0_1px_rgba(251,191,36,0.25),0_12px_28px_-14px_rgba(217,119,6,0.35)]',
+        isCompleted && 'ring-2 ring-inset ring-primary/40',
       )}
     >
       <div className="flex items-start justify-between">

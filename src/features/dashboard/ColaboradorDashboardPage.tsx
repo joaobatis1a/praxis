@@ -22,11 +22,11 @@ export function ColaboradorDashboardPage() {
       <motion.h1
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-2xl font-bold text-text-primary"
+        className="page-title"
       >
-        Olá, {user?.name.split(' ')[0]} 👋
+        Olá, {user?.name.split(' ')[0]}
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">Continue de onde você parou.</p>
+      <p className="mt-2.5 text-base text-text-muted">Continue de onde você parou.</p>
 
       {!data ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">

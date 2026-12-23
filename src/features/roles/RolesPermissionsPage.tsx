@@ -44,11 +44,11 @@ export function RolesPermissionsPage() {
       <motion.h1
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-2xl font-bold text-text-primary"
+        className="page-title"
       >
         Cargos e Permissões
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">
+      <p className="mt-2.5 text-base text-text-muted">
         Defina o que cada cargo pode acessar dentro da plataforma.
       </p>
 

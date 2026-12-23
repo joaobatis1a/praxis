@@ -102,8 +102,8 @@ export function NoticesPage() {
     <div className="flex-1 overflow-y-auto p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Avisos</h1>
-          <p className="mt-1 text-sm text-text-muted">Deixe um recado sobre uma função para quem vem depois de você.</p>
+          <h1 className="page-title">Avisos</h1>
+          <p className="mt-2.5 text-base text-text-muted">Deixe um recado sobre uma função para quem vem depois de você.</p>
         </div>
         <Button onClick={() => setFormOpen(true)}>
           <Plus size={16} />

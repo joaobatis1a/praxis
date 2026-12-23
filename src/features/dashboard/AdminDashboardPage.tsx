@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { BookOpen, ClipboardCheck, FileEdit, TrendingUp, Users } from 'lucide-react'
 import { getAdminDashboard } from './api'
 import { StatCard } from './components/StatCard'
 import { ProgressChart } from './components/ProgressChart'
@@ -26,24 +25,24 @@ export function AdminDashboardPage() {
       <motion.h1
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-2xl font-bold text-text-primary"
+        className="page-title"
       >
         Olá, {user?.name.split(' ')[0]}
       </motion.h1>
-      <p className="mt-1 text-sm text-text-muted">Aqui está um resumo da sua empresa hoje.</p>
+      <p className="mt-1 text-lg text-text-muted">O resumo da empresa hoje.</p>
 
       {!data ? (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
-          <div className="mt-4 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="mt-12 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
             <Skeleton className="h-80" />
             <Skeleton className="h-80" />
           </div>
-          <div className="mt-4 grid gap-6 lg:grid-cols-2">
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
           </div>
@@ -54,30 +53,24 @@ export function AdminDashboardPage() {
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+            className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5"
           >
             <motion.div variants={staggerItem}>
               <StatCard
                 label="Colaboradores cadastrados"
                 value={data.stats.colaboradores.value}
-                change={data.stats.colaboradores.change}
-                icon={Users}
               />
             </motion.div>
             <motion.div variants={staggerItem}>
               <StatCard
                 label="Procedimentos concluídos"
                 value={data.stats.procedimentosConcluidos.value}
-                change={data.stats.procedimentosConcluidos.change}
-                icon={ClipboardCheck}
               />
             </motion.div>
             <motion.div variants={staggerItem}>
               <StatCard
                 label="Documentos publicados"
                 value={data.stats.documentosPublicados.value}
-                change={data.stats.documentosPublicados.change}
-                icon={BookOpen}
               />
             </motion.div>
             <motion.div variants={staggerItem}>
@@ -85,21 +78,19 @@ export function AdminDashboardPage() {
                 label="Progresso médio"
                 value={data.stats.progressoMedio.value}
                 suffix="%"
-                change={data.stats.progressoMedio.change}
-                icon={TrendingUp}
               />
             </motion.div>
             <motion.div variants={staggerItem}>
-              <StatCard label="Procedimentos em rascunho" value={data.draftProcedures} icon={FileEdit} />
+              <StatCard label="Procedimentos em rascunho" value={data.draftProcedures} />
             </motion.div>
           </motion.div>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="mt-12 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
             <ProgressChart data={data.progressHistory} />
             <ActivityFeed activity={data.activity} />
           </div>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-2">
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <RoleBreakdownCard breakdown={data.roleBreakdown} />
             <RecentNoticesCard notices={data.recentNotices} />
           </div>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronUp, LifeBuoy, LogOut, User, Users, Wrench } from 'lucide-react'
-import { Aurora, Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
+import { Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
 import { useTheme } from '../../lib/theme-provider'
 import { getUserDepartment } from '../../lib/userDepartment'
 import { useAuth } from '../auth/AuthContext'
@@ -17,6 +17,8 @@ const maintenanceNoCompanyNavItems = [
   maintenanceNavItem,
   maintenanceTeamNavItem,
 ]
+
+const isManagement = (item: object) => 'manage' in item && item.manage === true
 
 const roleLabels: Record<string, string> = {
   admin: 'Proprietário',
@@ -54,24 +56,19 @@ export function AppLayout() {
   const items = user
     ? [...getNavItemsForRole(user.role), ...(isMaintenanceAccount ? [maintenanceNavItem, maintenanceTeamNavItem] : [])]
     : maintenanceNoCompanyNavItems
+  const sections = [
+    { items: items.filter((item) => !isManagement(item)) },
+    { title: user?.role === 'colaborador' ? undefined : 'Gestão', items: items.filter(isManagement) },
+  ].filter((section) => section.items.length > 0)
   const displayName = user?.name ?? noCompanySession?.name ?? 'Suporte Praxis'
 
   return (
     <div className="relative flex h-dvh overflow-hidden bg-background">
-      <Aurora soft />
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        header={<Logo textClassName="text-text-primary" />}
-        sections={[
-          {
-            items: items.map((item) => ({
-              to: item.to,
-              label: item.label,
-              icon: <item.icon size={18} />,
-            })),
-          },
-        ]}
+        header={<Logo textClassName="text-xl text-text-primary" />}
+        sections={sections}
         footer={
           <div className="relative">
             <motion.button

@@ -108,8 +108,8 @@ export function AuditLogPage() {
         className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
       >
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Atividade</h1>
-          <p className="mt-1 text-sm text-text-muted">Quem mudou o quê e quando, na sua empresa.</p>
+          <h1 className="page-title">Atividade</h1>
+          <p className="mt-2.5 text-base text-text-muted">Quem mudou o quê e quando, na sua empresa.</p>
         </div>
         <div className="flex w-full flex-wrap gap-3 lg:w-auto">
           <Select value={entityFilter} onChange={setEntityFilter} options={filterOptions} triggerClassName="w-48" />
@@ -125,7 +125,7 @@ export function AuditLogPage() {
 
       <div className="mt-6 overflow-hidden rounded-lg bg-surface-card shadow-[var(--shadow-level-1)]">
         {/* column titles, wide screens only */}
-        <div className="hidden grid-cols-[minmax(0,240px)_minmax(0,220px)_minmax(0,1fr)_120px] gap-x-6 border-b border-border px-5 py-3 text-xs font-semibold uppercase tracking-wider text-text-muted lg:grid">
+        <div className="hidden grid-cols-[minmax(0,240px)_minmax(0,220px)_minmax(0,1fr)_120px] gap-x-6 border-b border-border px-5 py-3 text-sm font-medium text-text-muted lg:grid">
           <span>Pessoa</span>
           <span>Ação</span>
           <span>Item</span>

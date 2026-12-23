@@ -181,8 +181,8 @@ export function ProceduresPage() {
     <div className="flex-1 overflow-y-auto p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Procedimentos Operacionais</h1>
-          <p className="mt-1 text-sm text-text-muted">{procedures.length} procedimentos cadastrados</p>
+          <h1 className="page-title">Procedimentos</h1>
+          <p className="mt-2.5 text-base text-text-muted">{procedures.length} procedimentos cadastrados</p>
         </div>
         <Button onClick={() => setFormState({ mode: 'create' })}>
           <Plus size={16} />
@@ -191,7 +191,7 @@ export function ProceduresPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative max-w-xl flex-1">
+        <div className="relative min-w-[220px] max-w-xl flex-1">
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
           <input
             value={search}
