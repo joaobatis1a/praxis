@@ -8,3 +8,17 @@ export function formatLocalDate(dateStr: string, options: Intl.DateTimeFormatOpt
   const [year, month, day] = dateStr.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString('pt-BR', options)
 }
+
+/** "19 dez" from a plain date column */
+export function shortDate(dateStr: string) {
+  return tidy(formatLocalDate(dateStr, { day: 'numeric', month: 'short' }))
+}
+
+/** "22 dez, 08:10" from a timestamp */
+export function shortDateTime(iso: string) {
+  return tidy(new Date(iso).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
+}
+
+function tidy(text: string) {
+  return text.replace(/ de /g, ' ').replace('.', '')
+}

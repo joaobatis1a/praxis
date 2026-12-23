@@ -31,8 +31,8 @@ export function ConfirmDialog({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={title} description={description} className="max-w-sm">
-      <div className="flex justify-end gap-2">
+    <Modal open={open} onClose={onClose} title={title} description={description} className="max-w-md">
+      <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
           Cancelar
         </Button>

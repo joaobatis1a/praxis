@@ -1,5 +1,6 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import './field.css'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
@@ -14,39 +15,59 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? generatedId
 
     return (
-      <div className="flex flex-col gap-1.5">
-        {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
-            {label}
-          </label>
-        )}
+      <Field label={label} htmlFor={inputId} hint={hint} error={error}>
         <div className="relative">
-          <input
-            ref={ref}
-            id={inputId}
-            aria-invalid={!!error}
-            className={cn(
-              'h-10 w-full rounded-md border border-border-strong bg-surface-card px-3 text-sm text-text-primary placeholder:text-text-muted transition-colors',
-              'focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              endAdornment && 'pr-10',
-              error && 'border-error focus:border-error focus:ring-error/20',
-              className,
-            )}
-            {...props}
-          />
-          {endAdornment && (
-            <div className="absolute right-1 top-1/2 -translate-y-1/2">{endAdornment}</div>
-          )}
+          <input ref={ref} id={inputId} aria-invalid={!!error} className={cn('field', endAdornment && 'pr-10', className)} {...props} />
+          {endAdornment && <div className="absolute right-0 top-1/2 -translate-y-1/2">{endAdornment}</div>}
         </div>
-        {error ? (
-          <span className="text-xs text-error">{error}</span>
-        ) : hint ? (
-          <span className="text-xs text-text-muted">{hint}</span>
-        ) : null}
-      </div>
+      </Field>
     )
   },
 )
 
 Input.displayName = 'Input'
+
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label?: string
+  hint?: string
+}
+
+/** Grows with what is written. */
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, label, hint, id, ...props }, ref) => {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  return (
+    <Field label={label} htmlFor={inputId} hint={hint}>
+      <textarea ref={ref} id={inputId} className={cn('field field-area', className)} {...props} />
+    </Field>
+  )
+})
+
+Textarea.displayName = 'Textarea'
+
+interface FieldProps {
+  label?: ReactNode
+  htmlFor?: string
+  hint?: ReactNode
+  error?: string
+  children: ReactNode
+  className?: string
+}
+
+/** Label above, control, and what helps to fill it below. */
+export function Field({ label, htmlFor, hint, error, children, className }: FieldProps) {
+  return (
+    <div className={cn('flex flex-col gap-0.5', className)}>
+      {label &&
+        (htmlFor ? (
+          <label htmlFor={htmlFor} className="field-label">
+            {label}
+          </label>
+        ) : (
+          <span className="field-label">{label}</span>
+        ))}
+      {children}
+      {error ? <span className="field-hint text-error">{error}</span> : hint ? <span className="field-hint text-text-muted">{hint}</span> : null}
+    </div>
+  )
+}
