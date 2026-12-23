@@ -473,7 +473,7 @@ export async function uploadAttachment(procedureId: string, file: File, uploaded
   }
 
   const attachment: ProcedureAttachment = {
-    id: `attach-${Date.now()}`,
+    id: `attach-${crypto.randomUUID()}`,
     procedureId,
     name: file.name,
     url: URL.createObjectURL(file),

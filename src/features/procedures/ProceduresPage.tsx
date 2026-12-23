@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Plus, Search } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import type { Procedure } from '../../mocks/procedures'
-import { Button, ConfirmDialog, Select, Skeleton, useToast } from '../../components/ui'
+import { Counted, Page, PageCall, Row, Rows, RowsWaiting, SearchArg } from '../../components/page'
+import { Button, ConfirmDialog, Select, useToast } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
 import { useAuth } from '../auth/AuthContext'
 import { listDepartments } from '../departments/api'
 import {
@@ -19,28 +18,29 @@ import {
   updateProcedure,
   type ProcedureRow,
 } from './api'
-import { ProcedureCard } from './components/ProcedureCard'
-import { ProcedureDetailModal } from './components/ProcedureDetailModal'
 import { ProcedureFormModal, type ProcedureFormValues } from './components/ProcedureFormModal'
+import { ProcedureSheet } from './components/ProcedureSheet'
 import { canManageProcedure } from './permissions'
 
 type FormState = { mode: 'create' } | { mode: 'edit'; procedure: Procedure } | null
 
 const statusOptions = [
-  { value: 'all', label: 'Todos os status' },
-  { value: 'publicado', label: 'Publicado' },
-  { value: 'rascunho', label: 'Rascunho' },
+  { value: 'all', label: 'publicados e rascunhos' },
+  { value: 'publicado', label: 'só publicados' },
+  { value: 'rascunho', label: 'só rascunhos' },
 ]
 
 export function ProceduresPage() {
   const { user } = useAuth()
   const { toast } = useToast()
+  /** the start page can send here with a filter on, or with a procedure to open */
+  const asked = useLocation().state as { status?: string; open?: string } | null
   const [procedures, setProcedures] = useState<Procedure[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [departmentOptions, setDepartmentOptions] = useState([{ value: 'all', label: 'Todos os departamentos' }])
+  const [statusFilter, setStatusFilter] = useState(asked?.status ?? 'all')
+  const [departmentOptions, setDepartmentOptions] = useState([{ value: 'all', label: 'todos os departamentos' }])
   const [openProcedure, setOpenProcedure] = useState<Procedure | null>(null)
   const [formState, setFormState] = useState<FormState>(null)
   const [deleting, setDeleting] = useState<Procedure | null>(null)
@@ -50,11 +50,12 @@ export function ProceduresPage() {
     listProcedures().then((data) => {
       setProcedures(data)
       setLoading(false)
+      if (asked?.open) setOpenProcedure(data.find((p) => p.id === asked.open) ?? null)
     })
     listDepartments().then((data) => {
-      setDepartmentOptions([{ value: 'all', label: 'Todos os departamentos' }, ...data.map((d) => ({ value: d, label: d }))])
+      setDepartmentOptions([{ value: 'all', label: 'todos os departamentos' }, ...data.map((d) => ({ value: d, label: d }))])
     })
-  }, [])
+  }, [asked?.open])
 
   useEffect(() => {
     if (!isSupabase) return
@@ -156,7 +157,7 @@ export function ProceduresPage() {
       const { procedure: updated } = await completeProcedure(completing.id, user.id, user.name)
       setProcedures((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
       setOpenProcedure(null)
-      toast(`${completing.title} foi concluído! Isso já apareceu no dashboard.`)
+      toast(`${completing.title} foi concluído.`)
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Não foi possível concluir o procedimento.', 'error')
     }
@@ -177,72 +178,100 @@ export function ProceduresPage() {
         }
       : undefined
 
+  const filtered = !!search || departmentFilter !== 'all' || statusFilter !== 'all'
+
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title">Procedimentos</h1>
-          <p className="mt-2.5 text-base text-text-muted">{procedures.length} procedimentos cadastrados</p>
-        </div>
-        <Button onClick={() => setFormState({ mode: 'create' })}>
-          <Plus size={16} />
-          Novo procedimento
-        </Button>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] max-w-xl flex-1">
-          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar procedimentos..."
-            className="h-12 w-full rounded-lg border border-border bg-surface-card pl-11 pr-4 text-sm text-text-primary shadow-[var(--shadow-level-1)] placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
-          />
-        </div>
+    <Page>
+      <PageCall
+        name="Procedimentos"
+        arg={<SearchArg value={search} onChange={setSearch} label="Buscar procedimentos" />}
+        actions={<Button onClick={() => setFormState({ mode: 'create' })}>Novo procedimento</Button>}
+      >
+        {loading ? <span>carregando</span> : <Counted value={visibleProcedures.length} one="procedimento," many="procedimentos," />}
         {user?.role === 'admin' && (
-          <Select value={departmentFilter} onChange={setDepartmentFilter} options={departmentOptions} aria-label="Filtrar por departamento" />
+          <>
+            <Select
+              value={departmentFilter}
+              onChange={setDepartmentFilter}
+              options={departmentOptions}
+              triggerClassName="pg-select"
+              chosen={departmentFilter !== 'all'}
+              aria-label="Filtrar por departamento"
+            />
+            <span className="-ml-[0.3em]">,</span>
+          </>
         )}
-        <Select value={statusFilter} onChange={setStatusFilter} options={statusOptions} aria-label="Filtrar por status" />
-      </div>
+        <Select value={statusFilter} onChange={setStatusFilter} options={statusOptions} triggerClassName="pg-select" chosen={statusFilter !== 'all'} aria-label="Filtrar por status" />
+      </PageCall>
 
-      <div className="mt-8">
-        {loading ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-44" />
-            ))}
-          </div>
-        ) : visibleProcedures.length === 0 ? (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 text-sm text-text-muted">
-            Nenhum procedimento encontrado.
-          </motion.p>
-        ) : (
-          <motion.div
-            key={`${departmentFilter}-${statusFilter}-${search}`}
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
-          >
-            <AnimatePresence mode="popLayout">
-              {visibleProcedures.map((procedure) => (
-                <motion.div key={procedure.id} variants={staggerItem} exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.15 } }} layout>
-                  <ProcedureCard
-                    procedure={procedure}
-                    canManage={canManageProcedure(procedure, user)}
-                    onOpen={() => setOpenProcedure(procedure)}
-                    onEdit={() => setFormState({ mode: 'edit', procedure })}
-                    onDelete={() => setDeleting(procedure)}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </div>
+      {loading ? (
+        <RowsWaiting rows={8} />
+      ) : visibleProcedures.length === 0 ? (
+        <p className="pg-none">
+          {filtered ? (
+            <>
+              Nenhum procedimento assim.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('')
+                  setDepartmentFilter('all')
+                  setStatusFilter('all')
+                }}
+              >
+                Mostrar todos
+              </button>
+            </>
+          ) : (
+            <>
+              Nenhum procedimento ainda.{' '}
+              <button type="button" onClick={() => setFormState({ mode: 'create' })}>
+                Escrever o primeiro
+              </button>
+            </>
+          )}
+        </p>
+      ) : (
+        <Rows label="Procedimentos" cols="6rem 9rem 4rem 8.4rem">
+          {visibleProcedures.map((p, i) => {
+            const total = p.steps.length
+            const done = p.completedStepIds.length
+            return (
+              <Row
+                key={p.id}
+                index={i}
+                title={p.title}
+                progress={total ? done / total : 0}
+                onOpen={() => setOpenProcedure(p)}
+                facts={
+                  <>
+                    <strong>{p.status === 'rascunho' && 'rascunho'}</strong>
+                    <span>{p.department}</span>
+                    <span>{p.estimatedMinutes} min</span>
+                    {p.completed ? (
+                      <b>concluído</b>
+                    ) : (
+                      <span>
+                        {done} de {total} {total === 1 ? 'etapa' : 'etapas'}
+                      </span>
+                    )}
+                  </>
+                }
+                actions={
+                  canManageProcedure(p, user)
+                    ? [
+                        { label: 'Editar', about: `Editar ${p.title}`, onClick: () => setFormState({ mode: 'edit', procedure: p }) },
+                        { label: 'Excluir', about: `Excluir ${p.title}`, onClick: () => setDeleting(p), danger: true },
+                      ]
+                    : undefined
+                }
+              />
+            )
+          })}
+        </Rows>
+      )}
 
-      <ProcedureDetailModal
+      <ProcedureSheet
         procedure={openProcedure}
         onClose={() => setOpenProcedure(null)}
         onToggleStep={handleToggleStep}
@@ -273,10 +302,10 @@ export function ProceduresPage() {
         onClose={() => setCompleting(null)}
         onConfirm={handleComplete}
         title="Concluir procedimento"
-        description={`Isso marca "${completing?.title}" como concluído, destaca o card e registra a conclusão no dashboard.`}
+        description={`Isso marca "${completing?.title}" como concluído e registra a conclusão na tela de início.`}
         confirmLabel="Concluir"
         variant="primary"
       />
-    </div>
+    </Page>
   )
 }

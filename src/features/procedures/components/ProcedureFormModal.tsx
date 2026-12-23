@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, Reorder, useDragControls } from 'framer-motion'
-import { GripVertical, Plus, Video, X } from 'lucide-react'
-import { Button, ExternalLinksField, Input, Modal, Select, type ExternalLinkValue } from '../../../components/ui'
+import { GripVertical } from 'lucide-react'
+import { Button, ExternalLinksField, Field, FilePick, Input, Modal, PickedFile, Select, type ExternalLinkValue } from '../../../components/ui'
 import { listDepartments } from '../../departments/api'
 import type { ProcedureStatus } from '../../../mocks/procedures'
 
@@ -68,9 +68,9 @@ export function ProcedureFormModal({ open, onClose, onSubmit, initialData }: Pro
   // forces a clean remount instead of AnimatePresence cross-fading the old default row with
   // the freshly-reset one, which briefly produced two overlapping "Etapa 1" inputs
   const [stepsSessionId, setStepsSessionId] = useState(0)
+  const [newStep, setNewStep] = useState<string>() // gets the cursor as soon as it appears
   const [saving, setSaving] = useState(false)
   const [departmentOptions, setDepartmentOptions] = useState<{ value: string; label: string }[]>([])
-  const videoInputRef = useRef<HTMLInputElement>(null)
   const createdObjectUrl = useRef<string | null>(null)
 
   useEffect(() => {
@@ -108,7 +108,6 @@ export function ProcedureFormModal({ open, onClose, onSubmit, initialData }: Pro
     if (createdObjectUrl.current) URL.revokeObjectURL(createdObjectUrl.current)
     createdObjectUrl.current = null
     setForm((prev) => ({ ...prev, videoUrl: undefined, videoName: undefined, videoFile: undefined }))
-    if (videoInputRef.current) videoInputRef.current.value = ''
   }
 
   function updateStep(key: string, text: string) {
@@ -116,7 +115,9 @@ export function ProcedureFormModal({ open, onClose, onSubmit, initialData }: Pro
   }
 
   function addStep() {
-    setStepItems((prev) => [...prev, makeStepItem()])
+    const item = makeStepItem()
+    setNewStep(item.key)
+    setStepItems((prev) => [...prev, item])
   }
 
   function removeStep(key: string) {
@@ -154,120 +155,66 @@ export function ProcedureFormModal({ open, onClose, onSubmit, initialData }: Pro
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar procedimento' : 'Novo procedimento'}
-      description="Preencha as informações do procedimento operacional."
-      className="max-w-lg"
+      className="max-w-2xl"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          required
-          label="Título"
-          value={form.title}
-          onChange={(e) => setForm({ ...form, title: e.target.value })}
-          placeholder="Ex: Abertura de chamado"
-        />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Input required label="Título" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Abertura de chamado" />
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">Departamento</label>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6">
+          <Field label="Departamento">
             <Select
               value={form.department}
               onChange={(v) => setForm({ ...form, department: v })}
               options={departmentOptions}
-              className="w-full"
               triggerClassName="w-full"
               aria-label="Departamento"
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">Status</label>
+          </Field>
+          <Field label="Status">
             <Select
               value={form.status}
               onChange={(v) => setForm({ ...form, status: v as ProcedureStatus })}
               options={statusOptions}
-              className="w-full"
               triggerClassName="w-full"
               aria-label="Status"
             />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Input
-            label="Responsável"
-            value={form.responsible}
-            onChange={(e) => setForm({ ...form, responsible: e.target.value })}
-            placeholder="Ex: Time de Suporte"
-          />
+          </Field>
+          <Input label="Responsável" value={form.responsible} onChange={(e) => setForm({ ...form, responsible: e.target.value })} placeholder="Time de Suporte" />
           <Input
             type="number"
             min={1}
-            label="Duração estimada (min)"
+            label="Duração em minutos"
             value={form.estimatedMinutes}
             onChange={(e) => setForm({ ...form, estimatedMinutes: Number(e.target.value) })}
             onFocus={(e) => e.target.select()}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">Etapas</label>
-          <Reorder.Group key={stepsSessionId} axis="y" values={stepItems} onReorder={setStepItems} className="space-y-2">
+        <Field label="Etapas, na ordem">
+          <Reorder.Group key={stepsSessionId} axis="y" values={stepItems} onReorder={setStepItems}>
             <AnimatePresence initial={false}>
               {stepItems.map((item, i) => (
                 <StepRow
                   key={item.key}
                   item={item}
-                  placeholder={`Etapa ${i + 1}`}
+                  position={i + 1}
+                  autoFocus={item.key === newStep}
                   onChange={(text) => updateStep(item.key, text)}
+                  onEnter={addStep}
                   onRemove={() => removeStep(item.key)}
                   removeDisabled={stepItems.length === 1}
                 />
               ))}
             </AnimatePresence>
           </Reorder.Group>
-          <button
-            type="button"
-            onClick={addStep}
-            className="mt-1 flex items-center gap-1.5 self-start rounded-md px-2 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-          >
-            <Plus size={14} />
+          <button type="button" onClick={addStep} className="pg-do self-start">
             Adicionar etapa
           </button>
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-text-primary">
-            Arquivo de apoio <span className="font-normal text-text-muted">(opcional)</span>
-          </label>
-          <input ref={videoInputRef} type="file" className="hidden" onChange={(e) => handleVideoChange(e.target.files?.[0])} />
-          {form.videoName ? (
-            <div className="flex items-center justify-between rounded-md border border-border-strong bg-surface-card px-3 py-2.5">
-              <span className="flex min-w-0 items-center gap-2 text-sm text-text-primary">
-                <Video size={16} className="shrink-0 text-primary" />
-                <span>{form.videoName}</span>
-              </span>
-              <button
-                type="button"
-                onClick={removeVideo}
-                aria-label="Remover arquivo"
-                className="shrink-0 rounded-md p-1 text-text-muted hover:bg-surface-hover hover:text-text-primary"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => videoInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-surface py-6 text-text-muted transition-colors hover:border-primary hover:text-primary"
-            >
-              <Video size={20} />
-              <span className="text-sm">Clique para fazer upload de um arquivo</span>
-            </button>
-          )}
-          <p className="text-xs text-text-muted">
-            Vídeo, imagem e PDF ficam disponíveis para visualizar direto na página do procedimento. Outros tipos ficam salvos para download.
-          </p>
-        </div>
+        <Field label="Arquivo de apoio (opcional)" hint={form.videoName ? 'Vídeo, imagem e PDF abrem dentro do procedimento. Outros tipos ficam para baixar.' : undefined}>
+          {form.videoName ? <PickedFile name={form.videoName} onRemove={removeVideo} /> : <FilePick onPick={(files) => handleVideoChange(files[0])}>Escolher um arquivo</FilePick>}
+        </Field>
 
         <ExternalLinksField value={form.externalLinks ?? []} onChange={(links) => setForm({ ...form, externalLinks: links })} />
 
@@ -286,13 +233,15 @@ export function ProcedureFormModal({ open, onClose, onSubmit, initialData }: Pro
 
 interface StepRowProps {
   item: StepItem
-  placeholder: string
+  position: number
+  autoFocus: boolean
   onChange: (text: string) => void
+  onEnter: () => void
   onRemove: () => void
   removeDisabled: boolean
 }
 
-function StepRow({ item, placeholder, onChange, onRemove, removeDisabled }: StepRowProps) {
+function StepRow({ item, position, autoFocus, onChange, onEnter, onRemove, removeDisabled }: StepRowProps) {
   const dragControls = useDragControls()
 
   return (
@@ -300,36 +249,39 @@ function StepRow({ item, placeholder, onChange, onRemove, removeDisabled }: Step
       value={item}
       dragListener={false}
       dragControls={dragControls}
-      layout
+      layout="position"
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: 'auto' }}
       exit={{ opacity: 0, height: 0 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-      className="flex items-center gap-2 bg-surface-card"
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="flex items-center gap-2 bg-background"
     >
       <button
         type="button"
         onPointerDown={(e) => dragControls.start(e)}
-        aria-label="Reordenar etapa"
-        className="shrink-0 cursor-grab touch-none text-text-muted hover:text-text-primary active:cursor-grabbing"
+        aria-label={`Arrastar a etapa ${position}`}
+        className="-ml-1 shrink-0 cursor-grab touch-none py-3 text-text-muted transition-colors hover:text-primary active:cursor-grabbing"
       >
-        <GripVertical size={14} />
+        <GripVertical size={18} />
       </button>
+      <span aria-hidden className="w-5 shrink-0 text-lg font-semibold tabular-nums text-text-muted">
+        {position}
+      </span>
       <input
         required
+        autoFocus={autoFocus}
         value={item.text}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="h-9 flex-1 rounded-md border border-border-strong bg-surface-card px-3 text-sm text-text-primary focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          if (item.text.trim()) onEnter()
+        }}
+        aria-label={`Etapa ${position}`}
+        className="field min-w-0 flex-1"
       />
-      <button
-        type="button"
-        onClick={onRemove}
-        disabled={removeDisabled}
-        aria-label="Remover etapa"
-        className="shrink-0 rounded-md p-1.5 text-text-muted transition-colors hover:bg-error-bg hover:text-error disabled:pointer-events-none disabled:opacity-30"
-      >
-        <X size={14} />
+      <button type="button" onClick={onRemove} disabled={removeDisabled} aria-label={`Remover a etapa ${position}`} className="pg-do" data-danger>
+        Remover
       </button>
     </Reorder.Item>
   )
