@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
-import { Aurora, Logo } from '../../../components/ui'
+import { Logo } from '../../../components/ui'
+import '../../landing/fx/landing.css'
 import type { ModuleChip } from '../demoAccounts'
 
 export interface FunctionFocus {
@@ -11,14 +12,12 @@ export interface FunctionFocus {
   modules: ModuleChip[]
 }
 
-// Entry screens (/login and /acesso): choice or form on the left, the function on the right.
+// Entry screens (/acesso): choice or form on the left, the function on the right.
 // The panel spells the logo's idea out loud — Praxis is a function: give it a person (x)
 // and it returns what that person needs to work — and rewrites itself for whoever is in focus.
 export function AuthShell({ focus, idleCaption, children }: { focus: FunctionFocus; idleCaption: string; children: ReactNode }) {
   return (
-    <div className="dark relative grid h-dvh overflow-hidden bg-[#070b14] font-display text-white lg:grid-cols-2">
-      {/* one continuous background for the whole screen (like Ponte's) */}
-      <Aurora />
+    <div className="dark fx relative !grid h-dvh overflow-hidden font-display text-white lg:grid-cols-2">
 
       <main className="relative z-10 flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
         {/* the way back sits in the same column as the heading and the cards */}

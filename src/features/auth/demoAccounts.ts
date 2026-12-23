@@ -65,8 +65,8 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     initials: 'RM',
     role: 'Gestor',
     variable: 'gestor',
-    area: 'Comercial',
-    modules: [M.painel, M.usuarios, M.biblioteca, M.procedimentos, M.avisos, M.atividade],
+    area: isSupabase ? 'Comercial' : 'Operações',
+    modules: [M.painel, M.usuarios, M.biblioteca, M.procedimentos, M.avisos, M.atividade, M.configuracoes],
   },
   {
     id: 'colaborador',
@@ -76,8 +76,8 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     initials: 'LS',
     role: 'Colaboradora',
     variable: 'colaboradora',
-    area: 'Atendimento ao Cliente',
-    modules: [M.painel, M.biblioteca, M.procedimentos, M.avisos],
+    area: isSupabase ? 'Atendimento ao Cliente' : 'Suporte',
+    modules: [M.painel, M.biblioteca, M.procedimentos, M.avisos, M.configuracoes],
   },
 ]
 

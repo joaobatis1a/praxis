@@ -7,7 +7,6 @@ import { isSupabase } from '../../lib/dataSource'
 import { useAuth } from './AuthContext'
 import { finishGoogleCodeSignup, signupMaintenanceRequest, signupWithCodeRequest } from './api'
 import { LoginShowcasePanel } from './components/LoginShowcasePanel'
-import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
 import { isPasswordValid, PasswordRequirements } from './components/PasswordRequirements'
 import { redeemMaintenanceInviteCode } from '../maintenance/api'
 
@@ -256,11 +255,7 @@ export function SignupPage() {
   // new companies but still self-service for joining one with a code, so it's unaffected.
   if (!isSupabase) {
     return (
-      <div className="dark relative flex h-dvh items-center justify-center overflow-hidden bg-[#050810] px-6">
-        <div className="absolute inset-0 z-0 opacity-50">
-          <KnowledgeGraph />
-        </div>
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/70" />
+      <div className="dark relative flex h-dvh items-center justify-center overflow-hidden bg-[#070a12] px-6">
 
         <Link
           to="/"
@@ -293,7 +288,7 @@ export function SignupPage() {
   }
 
   return (
-    <div className="dark relative flex h-dvh overflow-hidden bg-[#050810]">
+    <div className="dark relative flex h-dvh overflow-hidden bg-[#070a12]">
       <button
         type="button"
         onClick={() => {
@@ -311,10 +306,6 @@ export function SignupPage() {
       </button>
 
       <div className="relative flex w-full flex-col justify-center overflow-y-auto px-6 py-12 sm:px-12 md:w-1/2 lg:px-20">
-        <div className="absolute inset-0 z-0 opacity-50">
-          <KnowledgeGraph />
-        </div>
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/70" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -403,7 +394,7 @@ export function SignupPage() {
 
               {!isSupabase && (
                 <div className="mt-6 rounded-lg border border-white/10 bg-white/[0.03] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Código de demonstração</p>
+                  <p className="text-sm font-medium text-white/40">Código de demonstração</p>
                   <button
                     type="button"
                     onClick={() => setCodeForm({ ...codeForm, code: 'PRAXIS2026' })}

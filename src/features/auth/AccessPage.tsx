@@ -125,7 +125,7 @@ export function AccessPage() {
                 type="submit"
                 size="lg"
                 disabled={isAuthenticating}
-                className="mt-2 shadow-[0_0_0_0_rgba(79,125,249,0.5)] transition-shadow hover:shadow-[0_0_28px_4px_rgba(79,125,249,0.4)]"
+                className="mt-2"
               >
                 {isAuthenticating && <Loader2 size={18} className="animate-spin" />}
                 {isAuthenticating ? 'Entrando...' : 'Entrar'}

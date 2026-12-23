@@ -5,7 +5,6 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button, Input, Logo, useToast } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { KnowledgeGraph } from '../landing/components/KnowledgeGraph'
 import { isPasswordValid, PasswordRequirements } from './components/PasswordRequirements'
 
 export function ResetPasswordPage() {
@@ -55,7 +54,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="dark relative flex h-dvh overflow-hidden bg-[#050810]">
+    <div className="dark relative flex h-dvh overflow-hidden bg-[#070a12]">
       <Link
         to="/login"
         className="absolute left-6 top-6 z-20 inline-flex items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-white"
@@ -65,10 +64,6 @@ export function ResetPasswordPage() {
       </Link>
 
       <div className="relative flex h-full w-full flex-col justify-center overflow-y-auto px-6 py-12 sm:px-12">
-        <div className="absolute inset-0 z-0 opacity-50">
-          <KnowledgeGraph />
-        </div>
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/70" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
