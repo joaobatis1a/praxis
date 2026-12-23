@@ -1,3 +1,4 @@
+import { recent } from './dates'
 export type ProcedureStatus = 'publicado' | 'rascunho'
 
 export interface ProcedureStep {
@@ -40,8 +41,8 @@ export const procedures: Procedure[] = [
     responsible: 'Time de Suporte',
     status: 'publicado',
     estimatedMinutes: 15,
-    updatedAt: '2026-07-09',
-    author: 'Beatriz Lima',
+    updatedAt: recent('2026-07-09'),
+    author: 'Lívia Santos',
     steps: [
       { id: 'proc-1-s1', text: 'Confirmar identidade do cliente' },
       { id: 'proc-1-s2', text: 'Validar dados no sistema' },
@@ -59,8 +60,8 @@ export const procedures: Procedure[] = [
     responsible: 'Time Financeiro',
     status: 'publicado',
     estimatedMinutes: 20,
-    updatedAt: '2026-07-05',
-    author: 'Helena Costa',
+    updatedAt: recent('2026-07-05'),
+    author: 'Sofia Costa',
     steps: [
       { id: 'proc-2-s1', text: 'Conferir valores em caixa' },
       { id: 'proc-2-s2', text: 'Emitir relatório de vendas' },
@@ -78,7 +79,7 @@ export const procedures: Procedure[] = [
     responsible: 'Time de RH',
     status: 'publicado',
     estimatedMinutes: 45,
-    updatedAt: '2026-07-08',
+    updatedAt: recent('2026-07-08'),
     author: 'Juliana Rocha',
     steps: [
       { id: 'proc-3-s1', text: 'Criar acesso ao sistema' },
@@ -98,7 +99,7 @@ export const procedures: Procedure[] = [
     responsible: 'Time Financeiro',
     status: 'rascunho',
     estimatedMinutes: 10,
-    updatedAt: '2026-06-28',
+    updatedAt: recent('2026-06-28'),
     author: 'Mariana Duarte',
     steps: [
       { id: 'proc-4-s1', text: 'Validar nota fiscal' },
@@ -117,7 +118,7 @@ export const procedures: Procedure[] = [
     responsible: 'Time de Operações',
     status: 'publicado',
     estimatedMinutes: 30,
-    updatedAt: '2026-07-01',
+    updatedAt: recent('2026-07-01'),
     author: 'Igor Martins',
     steps: [
       { id: 'proc-5-s1', text: 'Inspecionar equipamento' },
@@ -137,8 +138,8 @@ export const procedures: Procedure[] = [
     responsible: 'Diretoria',
     status: 'publicado',
     estimatedMinutes: 25,
-    updatedAt: '2026-06-30',
-    author: 'Ana Ferreira',
+    updatedAt: recent('2026-06-30'),
+    author: 'Helena Prado',
     steps: [
       { id: 'proc-6-s1', text: 'Revisar cláusulas' },
       { id: 'proc-6-s2', text: 'Validar com jurídico' },
@@ -156,7 +157,7 @@ export const procedures: Procedure[] = [
     responsible: 'Time Comercial',
     status: 'publicado',
     estimatedMinutes: 12,
-    updatedAt: '2026-07-10',
+    updatedAt: recent('2026-07-10'),
     author: 'Fernanda Alves',
     steps: [
       { id: 'proc-7-s1', text: 'Identificar necessidade' },
@@ -166,7 +167,7 @@ export const procedures: Procedure[] = [
     completedStepIds: ['proc-7-s1', 'proc-7-s2', 'proc-7-s3'],
     videoWatched: false,
     completed: true,
-    completedAt: '2026-07-11T15:20:00',
+    completedAt: recent('2026-07-11T15:20:00'),
     completedBy: 'Gustavo Ramos',
   },
   {
@@ -176,8 +177,8 @@ export const procedures: Procedure[] = [
     responsible: 'Time Financeiro',
     status: 'rascunho',
     estimatedMinutes: 40,
-    updatedAt: '2026-06-25',
-    author: 'Helena Costa',
+    updatedAt: recent('2026-06-25'),
+    author: 'Sofia Costa',
     steps: [
       { id: 'proc-8-s1', text: 'Conciliar extratos bancários' },
       { id: 'proc-8-s2', text: 'Consolidar despesas' },

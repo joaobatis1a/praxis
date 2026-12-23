@@ -1,6 +1,6 @@
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { adminStats, colaboradorProgress, favoriteDocuments, progressHistory, recentActivity, recentProcedures } from '../../mocks/dashboard'
+import { favoriteDocuments, monthlyCompletions, recentActivity, recentProcedures } from '../../mocks/dashboard'
 import { notices as mockNotices } from '../../mocks/notices'
 import { procedures as mockProcedures } from '../../mocks/procedures'
 import { teamMembers as mockTeamMembers } from '../../mocks/teamMembers'
@@ -38,7 +38,6 @@ interface RawActivityItem extends ActivityItem {
 
 interface StatValue {
   value: number
-  change?: number
 }
 
 interface DashboardStats {
@@ -70,6 +69,13 @@ function lastNMonths(n: number): { start: Date; end: Date; label: string }[] {
     months.push({ start, end, label: label.charAt(0).toUpperCase() + label.slice(1) })
   }
   return months
+}
+
+/** sample data only: how far along the published procedures are, on average */
+function averageProgress(): number {
+  const published = mockProcedures.filter((p) => p.status === 'publicado')
+  const sum = published.reduce((total, p) => total + (p.steps.length ? p.completedStepIds.length / p.steps.length : 0), 0)
+  return Math.round((sum / (published.length || 1)) * 100)
 }
 
 export async function getAdminDashboard() {
@@ -172,9 +178,12 @@ export async function getAdminDashboard() {
     description: `${c.userName} concluiu o procedimento "${c.procedureTitle}"`,
     time: formatRelativeTime(c.completedAt),
   }))
+  const progressHistory = lastNMonths(monthlyCompletions.length).map(({ label }, i) => ({ month: label, progresso: monthlyCompletions[i] }))
   const stats: DashboardStats = {
-    ...adminStats,
-    procedimentosConcluidos: { value: completions.length, change: 8 },
+    colaboradores: { value: mockTeamMembers.length },
+    procedimentosConcluidos: { value: monthlyCompletions.reduce((sum, n) => sum + n, 0) },
+    documentosPublicados: { value: (await listDocuments()).length },
+    progressoMedio: { value: averageProgress() },
   }
   const draftProcedures = mockProcedures.filter((p) => p.status === 'rascunho').length
   const roleBreakdown = emptyRoleBreakdown()
@@ -233,7 +242,7 @@ export async function getColaboradorDashboard(userId: string) {
   const completions = await listCompletions()
   const myCompletions = completions.filter((c) => c.userId === userId)
   return delay({
-    overallProgress: colaboradorProgress,
+    overallProgress: averageProgress(),
     procedures: recentProcedures,
     completions: myCompletions,
     favorites: favoriteDocuments,

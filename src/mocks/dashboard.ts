@@ -1,29 +1,17 @@
-export const adminStats = {
-  colaboradores: { value: 248, change: 12 },
-  documentosPublicados: { value: 312, change: 8 },
-  progressoMedio: { value: 73, change: 5 },
-}
-
-export const progressHistory = [
-  { month: 'Fev', progresso: 6 },
-  { month: 'Mar', progresso: 9 },
-  { month: 'Abr', progresso: 11 },
-  { month: 'Mai', progresso: 14 },
-  { month: 'Jun', progresso: 17 },
-  { month: 'Jul', progresso: 21 },
-]
+/** procedures completed per month, oldest first; the last one is the current month */
+export const monthlyCompletions = [6, 9, 11, 14, 17, 21]
 
 export const recentActivity = [
   {
     id: 'act-1',
     type: 'document' as const,
-    description: 'Ana Ferreira publicou "Política de Segurança da Informação"',
+    description: 'Helena Prado publicou "Política de Segurança da Informação"',
     time: 'há 2 horas',
   },
   {
     id: 'act-3',
     type: 'user' as const,
-    description: 'Beatriz Lima foi adicionada à equipe de Suporte',
+    description: 'Lívia Santos foi adicionada à equipe de Suporte',
     time: 'há 1 dia',
   },
   {
@@ -33,8 +21,6 @@ export const recentActivity = [
     time: 'há 1 dia',
   },
 ]
-
-export const colaboradorProgress = 62
 
 export const recentProcedures = [
   { id: 'proc-1', title: 'Abertura de chamado', updated: 'há 3 dias' },

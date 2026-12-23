@@ -1,3 +1,4 @@
+import { recent } from './dates'
 export interface ProcedureCompletion {
   id: string
   procedureId: string
@@ -14,6 +15,6 @@ export const procedureCompletions: ProcedureCompletion[] = [
     procedureTitle: 'Primeiro contato com cliente',
     userId: 'usr-6',
     userName: 'Gustavo Ramos',
-    completedAt: '2026-07-11T15:20:00',
+    completedAt: recent('2026-07-11T15:20:00'),
   },
 ]
