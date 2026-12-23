@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useInView } from 'framer-motion'
+import { GoLink } from '../../../components/ui/GoLink'
 import { useCycle } from './hooks'
 import { Roll } from './Roll'
 
@@ -54,9 +54,9 @@ export function Hero() {
       </div>
       <div className="fx-hero-foot">
         <p>Documentos, procedimentos e avisos da empresa num só lugar. O que a equipe sabe, fica.</p>
-        <Link to="/login" className="fx-button" data-enter>
+        <GoLink to="/login" className="fx-button" data-enter>
           Entrar
-        </Link>
+        </GoLink>
       </div>
     </section>
   )

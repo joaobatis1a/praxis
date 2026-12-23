@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useGo } from '../../../lib/useGo'
 
 /** The visitor becomes the argument. The name never leaves the page. */
 export function You() {
   const [name, setName] = useState('')
-  const navigate = useNavigate()
+  const go = useGo()
   const first = name.trim().split(/\s+/)[0]
   return (
     <section id="voce" data-tone="blue" data-arg="você" className="fx-you fx-wrap" aria-labelledby="voce-titulo">
@@ -14,7 +14,7 @@ export function You() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          navigate('/login')
+          go('/login')
         }}
       >
         <div className="fx-you-call">

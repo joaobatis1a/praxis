@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { Logo } from '../../components/ui'
+import { GoLink } from '../../components/ui/GoLink'
+import { LogoMark } from '../../components/ui/LogoMark'
+import { useGo } from '../../lib/useGo'
 import '../landing/fx/landing.css'
 import { useAuth } from './AuthContext'
 import { DEMO_ACCOUNTS, DEMO_COMPANY, type DemoAccount } from './demoAccounts'
@@ -10,32 +11,36 @@ import { DEMO_ACCOUNTS, DEMO_COMPANY, type DemoAccount } from './demoAccounts'
 // a person goes in, their access comes out. The email + password form lives at /acesso.
 export function LoginPage() {
   const { login, error } = useAuth()
-  const navigate = useNavigate()
+  const go = useGo()
   const [entering, setEntering] = useState<string | null>(null)
 
   async function enter(account: DemoAccount) {
     setEntering(account.id)
     try {
       const user = await login(account.email, account.password)
-      if (user) navigate('/dashboard')
+      if (user) {
+        // the chosen row stays open on screen until the dashboard takes its place
+        go('/dashboard', '#2456dc')
+        return
+      }
     } catch {
       // surfaced through the auth context's error
-    } finally {
-      setEntering(null)
     }
+    setEntering(null)
   }
 
   return (
     <div className="dark fx">
       <div className="fx-login fx-wrap">
         <header>
-          <Link to="/">
-            <ArrowLeft size={18} aria-hidden />
+          {/* one icon at each end of the same line: the way back and the brand */}
+          <GoLink to="/">
+            <ArrowLeft size={24} aria-hidden />
             Voltar ao site
-          </Link>
-          <Link to="/" aria-label="Praxis, página inicial">
-            <Logo textClassName="text-xl" />
-          </Link>
+          </GoLink>
+          <GoLink to="/" aria-label="Praxis, página inicial">
+            <LogoMark size={46} />
+          </GoLink>
         </header>
         <main>
           <h1>Quem entra hoje?</h1>
