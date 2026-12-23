@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button, Input, Modal, Select } from '../../../components/ui'
+import { Button, Field, Input, Modal, Select } from '../../../components/ui'
 import { isSupabase } from '../../../lib/dataSource'
 import { listDepartments } from '../../departments/api'
 import type { Role } from '../../auth/types'
@@ -60,14 +60,10 @@ export function UserFormModal({ open, onClose, onSubmit, initialData }: UserForm
       onClose={onClose}
       title={isEditing ? 'Editar usuário' : isInviteMode ? 'Gerar convite' : 'Criar usuário'}
       description={
-        isEditing
-          ? 'Atualize as informações do colaborador.'
-          : isInviteMode
-            ? 'Escolha o cargo e departamento. A pessoa preenche o próprio nome e e-mail ao entrar com o código.'
-            : 'Preencha os dados do novo colaborador.'
+        isInviteMode ? 'A pessoa preenche o próprio nome e e-mail ao entrar com o código.' : undefined
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {!isInviteMode && (
           <>
             <Input
@@ -89,29 +85,18 @@ export function UserFormModal({ open, onClose, onSubmit, initialData }: UserForm
         )}
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">Cargo</label>
-            <Select
-              value={form.role}
-              onChange={(v) => setForm({ ...form, role: v as Role })}
-              options={roleOptions}
-              className="w-full"
-              triggerClassName="w-full"
-              aria-label="Cargo"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">Departamento</label>
+          <Field label="Cargo">
+            <Select value={form.role} onChange={(v) => setForm({ ...form, role: v as Role })} options={roleOptions} triggerClassName="w-full" aria-label="Cargo" />
+          </Field>
+          <Field label="Departamento">
             <Select
               value={form.department}
               onChange={(v) => setForm({ ...form, department: v })}
               options={departments.map((dept) => ({ value: dept, label: dept }))}
-              className="w-full"
               triggerClassName="w-full"
               aria-label="Departamento"
             />
-          </div>
+          </Field>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
