@@ -32,7 +32,7 @@ export function Versions({ active }: Scene) {
           </b>
         ))}
       </div>
-      <p>
+      <p className="fx-quiet">
         <strong>Manual do Colaborador</strong>
         <span key={step}>{VERSIONS[step][1]}</span>
       </p>
@@ -65,12 +65,12 @@ export function Steps({ active }: Scene) {
           <li key={verb} data-state={i < current ? 'done' : i === current ? 'now' : 'next'}>
             <button type="button" onClick={() => setStep(i)} aria-label={`${verb} ${rest}`}>
               <b data-text={verb}>{verb}</b>
-              <span>{rest}</span>
+              <span className={i === current ? 'fx-quiet' : undefined}>{rest}</span>
             </button>
           </li>
         ))}
       </ol>
-      <p data-on={current === STEPS.length}>Concluído. Fica registrado quem fez e quando.</p>
+      <p data-on={current === STEPS.length} className={current === STEPS.length ? 'fx-quiet' : undefined}>Concluído. Fica registrado quem fez e quando.</p>
     </div>
   )
 }
@@ -80,14 +80,14 @@ export function Handoff({ active }: Scene) {
   return (
     <div className="fx-handoff" data-active={active} aria-hidden>
       <p className="fx-from">
-        <b>Rafael</b> <span>encerra o turno</span>
+        <b>Rafael</b> <span className="fx-quiet">encerra o turno</span>
       </p>
       <svg viewBox="0 0 400 220" preserveAspectRatio="none">
         <path d="M40 4C40 130 360 90 360 216" />
       </svg>
       <p className="fx-message">Apto 1204: chamado aberto, falta a visita técnica.</p>
       <p className="fx-to">
-        <b>Lívia</b> <span>começa sabendo</span>
+        <b>Lívia</b> <span className="fx-quiet">começa sabendo</span>
       </p>
     </div>
   )
@@ -122,7 +122,7 @@ export function RoleSwitch({ active }: Scene) {
           </li>
         ))}
       </ul>
-      <p>{on ? 'Ligado para colaborador: aparece para a equipe toda.' : 'Desligado para colaborador: some para a equipe toda.'}</p>
+      <p className="fx-quiet">{on ? 'Ligado para colaborador: aparece para a equipe toda.' : 'Desligado para colaborador: some para a equipe toda.'}</p>
     </div>
   )
 }
@@ -144,7 +144,7 @@ export function Timeline({ active }: Scene) {
       {POINTS.map(([x, y, time, what], i) => (
         <div key={time} style={{ ...n(i), left: `${x}%`, top: `${y}%` }}>
           <i />
-          <p>
+          <p className="fx-quiet">
             <b>{time}</b>
             {what}
           </p>

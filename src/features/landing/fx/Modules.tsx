@@ -56,7 +56,7 @@ function Module({ name, arg, result, text, Scene }: (typeof MODULES)[number]) {
             <span>=</span> {result}
           </span>
         </h3>
-        <p>{text}</p>
+        <p className="fx-quiet">{text}</p>
       </div>
       <div className="fx-scene">
         <Scene active={active} />

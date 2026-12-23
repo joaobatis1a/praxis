@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { GoLink } from '../../components/ui/GoLink'
 import { LogoMark } from '../../components/ui/LogoMark'
 import { useGo } from '../../lib/useGo'
+import { Dots } from '../landing/fx/Dots'
 import '../landing/fx/landing.css'
 import { useAuth } from './AuthContext'
 import { DEMO_ACCOUNTS, DEMO_COMPANY, type DemoAccount } from './demoAccounts'
@@ -31,6 +32,7 @@ export function LoginPage() {
 
   return (
     <div className="dark fx">
+      <Dots />
       <div className="fx-login fx-wrap">
         <header>
           {/* one icon at each end of the same line: the way back and the brand */}
@@ -44,7 +46,7 @@ export function LoginPage() {
         </header>
         <main>
           <h1>Quem entra hoje?</h1>
-          <p>Cada pessoa vê um Praxis diferente. Empresa de exemplo: {DEMO_COMPANY}.</p>
+          <p className="fx-quiet">Cada pessoa vê um Praxis diferente. Empresa de exemplo: {DEMO_COMPANY}.</p>
           <ul>
             {DEMO_ACCOUNTS.map((account) => (
               <li key={account.id}>
@@ -58,7 +60,7 @@ export function LoginPage() {
                   <span>
                     Praxis(<i>{account.name.split(' ')[0]}</i>)
                   </span>
-                  <span>= {entering === account.id ? 'entrando…' : `${account.variable}, ${account.modules.length} telas`}</span>
+                  <span className="fx-quiet">= {entering === account.id ? 'entrando…' : `${account.variable}, ${account.modules.length} telas`}</span>
                 </button>
               </li>
             ))}

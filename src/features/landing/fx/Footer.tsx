@@ -28,7 +28,7 @@ export function Footer() {
         Praxis(
         <Roll words={WORDS} index={index} className="fx-blue" />)
       </p>
-      <nav aria-label="Rodapé" onMouseLeave={() => setIndex(0)}>
+      <nav aria-label="Rodapé" className="fx-quiet" onMouseLeave={() => setIndex(0)}>
         {LINKS.map(({ arg, href }, i) => {
           const events = { onMouseEnter: () => setIndex(i + 1), onFocus: () => setIndex(i + 1), onBlur: () => setIndex(0) }
           if (href.startsWith('/'))
@@ -44,7 +44,7 @@ export function Footer() {
           )
         })}
       </nav>
-      <p className="fx-footer-line">Da ação à execução. © {new Date().getFullYear()} Praxis</p>
+      <p className="fx-footer-line fx-quiet">Da ação à execução. © {new Date().getFullYear()} Praxis</p>
     </footer>
   )
 }

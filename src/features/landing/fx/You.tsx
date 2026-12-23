@@ -41,7 +41,7 @@ export function You() {
           <button type="submit" className="fx-button" data-enter>
             Entrar
           </button>
-          <p>Escolha entre proprietária, gestor e colaboradora. Os dados são de exemplo.</p>
+          <p className="fx-quiet">Escolha entre proprietária, gestor e colaboradora. Os dados são de exemplo.</p>
         </div>
       </form>
     </section>

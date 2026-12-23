@@ -37,7 +37,7 @@ export function Hero() {
           </span>
         </span>
       </h1>
-      <div className="fx-try" role="group" aria-label="Escolha uma situação">
+      <div className="fx-try fx-quiet" role="group" aria-label="Escolha uma situação">
         {ARGS.map((arg, i) => (
           <button
             key={arg}
@@ -53,7 +53,7 @@ export function Hero() {
         ))}
       </div>
       <div className="fx-hero-foot">
-        <p>Documentos, procedimentos e avisos da empresa num só lugar. O que a equipe sabe, fica.</p>
+        <p className="fx-quiet">Documentos, procedimentos e avisos da empresa num só lugar. O que a equipe sabe, fica.</p>
         <GoLink to="/login" className="fx-button" data-enter>
           Entrar
         </GoLink>
