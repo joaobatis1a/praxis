@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Bookmark, CheckCircle2, ClipboardList } from 'lucide-react'
-import { formatRelativeTime, getColaboradorDashboard } from './api'
-import { CircularProgress } from './components/CircularProgress'
-import { Card, Skeleton } from '../../components/ui'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Count, Page, PageCall, Part, Row, Rows, RowsWaiting } from '../../components/page'
 import { useAuth } from '../auth/AuthContext'
+import { formatRelativeTime, getColaboradorDashboard } from './api'
 
 type DashboardData = Awaited<ReturnType<typeof getColaboradorDashboard>>
 
 export function ColaboradorDashboardPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [data, setData] = useState<DashboardData | null>(null)
 
   useEffect(() => {
@@ -18,114 +16,75 @@ export function ColaboradorDashboardPage() {
   }, [user])
 
   return (
-    <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
-      <motion.h1
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="page-title"
-      >
-        Olá, {user?.name.split(' ')[0]}
-      </motion.h1>
-      <p className="mt-2.5 text-base text-text-muted">Continue de onde você parou.</p>
+    <Page>
+      <PageCall name="Olá" arg={user?.name.split(' ')[0] ?? ''}>
+        {data ? (
+          <span>
+            <Count value={data.overallProgress} />% da sua evolução geral
+          </span>
+        ) : (
+          <span>carregando</span>
+        )}
+      </PageCall>
+      <div aria-hidden className="pg-progress" style={{ '--p': (data?.overallProgress ?? 0) / 100 } as CSSProperties} />
 
       {!data ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="min-w-0 space-y-6">
-            <Skeleton className="h-56" />
-            <Skeleton className="h-48" />
-          </div>
-          <div className="min-w-0 space-y-6">
-            <Skeleton className="h-48" />
-            <Skeleton className="h-40" />
-          </div>
-        </div>
+        <RowsWaiting rows={5} />
       ) : (
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-          className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]"
-        >
-          <div className="min-w-0 space-y-6">
-            <motion.div variants={staggerItem}>
-              <Card>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={18} className="text-primary" />
-                  <h3 className="text-base font-semibold text-text-primary">Procedimentos concluídos</h3>
-                </div>
-                {data.completions.length === 0 ? (
-                  <p className="mt-4 text-sm text-text-muted">Você ainda não concluiu nenhum procedimento.</p>
-                ) : (
-                  <ul className="mt-4 divide-y divide-border">
-                    {data.completions.map((c) => (
-                      <motion.li
-                        key={c.id}
-                        whileHover={{ x: 4 }}
-                        className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
-                      >
-                        <span className="text-sm text-text-secondary">{c.procedureTitle}</span>
-                        <span className="text-xs text-text-muted">{formatRelativeTime(c.completedAt)}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            </motion.div>
+        <>
+          <Part
+            title={
+              <Link to="/procedimentos">
+                Procedimentos(<i>recentes</i>)
+              </Link>
+            }
+          >
+            <Rows label="Procedimentos recentes">
+              {data.procedures.map((p, i) => (
+                <Row key={p.id} index={i} title={p.title} onOpen={() => navigate('/procedimentos', { state: { open: p.id } })} facts={<span>{p.updated}</span>} />
+              ))}
+            </Rows>
+          </Part>
 
-            <motion.div variants={staggerItem}>
-              <Card>
-                <div className="flex items-center gap-2">
-                  <ClipboardList size={18} className="text-primary" />
-                  <h3 className="text-base font-semibold text-text-primary">Procedimentos recentes</h3>
-                </div>
-                <ul className="mt-4 divide-y divide-border">
-                  {data.procedures.map((proc) => (
-                    <motion.li
-                      key={proc.id}
-                      whileHover={{ x: 4 }}
-                      className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
-                    >
-                      <span className="text-sm text-text-secondary">{proc.title}</span>
-                      <span className="text-xs text-text-muted">{proc.updated}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-              </Card>
-            </motion.div>
-          </div>
+          <Part
+            title={
+              <Link to="/biblioteca">
+                Biblioteca(<i>favoritos</i>)
+              </Link>
+            }
+          >
+            {data.favorites.length === 0 ? (
+              <p>Nenhum documento favorito ainda.</p>
+            ) : (
+              <div className="pg-words mt-3!" data-size="big">
+                {data.favorites.map((d) => (
+                  <Link key={d.id} to="/biblioteca" state={{ open: d.id }} className="pg-word">
+                    {d.title}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Part>
 
-          <div className="min-w-0 space-y-6">
-            <motion.div variants={staggerItem}>
-              <Card className="flex flex-col items-center text-center">
-                <p className="text-sm font-medium text-text-secondary">Sua evolução geral</p>
-                <div className="mt-4">
-                  <CircularProgress value={data.overallProgress} />
-                </div>
-              </Card>
-            </motion.div>
-
-            <motion.div variants={staggerItem}>
-              <Card>
-                <div className="flex items-center gap-2">
-                  <Bookmark size={18} className="text-primary" />
-                  <h3 className="text-base font-semibold text-text-primary">Documentos favoritos</h3>
-                </div>
-                <ul className="mt-4 space-y-2.5">
-                  {data.favorites.map((doc) => (
-                    <motion.li
-                      key={doc.id}
-                      whileHover={{ x: 4 }}
-                      className="text-sm text-text-secondary hover:text-primary"
-                    >
-                      {doc.title}
-                    </motion.li>
-                  ))}
-                </ul>
-              </Card>
-            </motion.div>
-          </div>
-        </motion.div>
+          <Part
+            title={
+              <>
+                Procedimentos(<i>concluídos</i>)
+              </>
+            }
+          >
+            {data.completions.length === 0 ? (
+              <p>Você ainda não concluiu nenhum procedimento.</p>
+            ) : (
+              <Rows label="Procedimentos concluídos">
+                {data.completions.map((c, i) => (
+                  <Row key={c.id} index={i} title={c.procedureTitle} facts={<span>{formatRelativeTime(c.completedAt)}</span>} />
+                ))}
+              </Rows>
+            )}
+          </Part>
+        </>
       )}
-    </div>
+    </Page>
   )
 }

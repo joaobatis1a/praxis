@@ -1,0 +1,8 @@
+/* the hand-drawn part of the start page: the months */
+.bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 clamp(0.4rem, 1.4vw, 1.2rem); height: clamp(15rem, 30vw, 22rem); margin-top: 1.6rem; }
+.bars button { display: grid; grid-template-rows: minmax(0, 1fr) auto; text-align: left; }
+.bars button > span { grid-area: 1 / 1; align-self: end; height: calc((100% - 3rem) * var(--h)); min-height: 3px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--primary) 22%, var(--background)); transform-origin: bottom; animation: bar-grow 1s calc(200ms + var(--n) * 70ms) var(--ease) backwards; transition: background-color 0.35s ease; }
+.bars button > b { grid-area: 1 / 1; align-self: end; position: relative; bottom: calc((100% - 3rem) * var(--h) + 0.3rem); font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--text-muted); transition: color 0.35s ease; animation: pg-up 0.8s calc(350ms + var(--n) * 70ms) var(--ease) backwards; }
+.bars button > small { padding-top: 0.6rem; font-size: 1.05rem; color: var(--text-muted); transition: color 0.35s ease; }
+.bars [aria-pressed='true'] > span { background: var(--primary); } .bars [aria-pressed='true'] > :is(b, small) { color: var(--primary); }
+@keyframes bar-grow { from { transform: scaleY(0); } }

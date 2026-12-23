@@ -1,101 +1,155 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { getAdminDashboard } from './api'
-import { StatCard } from './components/StatCard'
-import { ProgressChart } from './components/ProgressChart'
-import { ActivityFeed } from './components/ActivityFeed'
-import { RoleBreakdownCard } from './components/RoleBreakdownCard'
-import { RecentNoticesCard } from './components/RecentNoticesCard'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
+import { Count, Page, PageCall, Part, Row, Rows, RowsWaiting } from '../../components/page'
 import { useAuth } from '../auth/AuthContext'
-import { Skeleton } from '../../components/ui'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import type { Role } from '../auth/types'
+import { getAdminDashboard } from './api'
+import { MonthBars } from './components/MonthBars'
+import './start.css'
 
 type DashboardData = Awaited<ReturnType<typeof getAdminDashboard>>
+
+const VISIBLE_COUNT = 8
+
+const roleWords: [Role, string, string][] = [
+  ['admin', 'proprietário', 'proprietários'],
+  ['gestor', 'gestor', 'gestores'],
+  ['colaborador', 'colaborador', 'colaboradores'],
+]
 
 export function AdminDashboardPage() {
   const { user } = useAuth()
   const [data, setData] = useState<DashboardData | null>(null)
+  const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
     getAdminDashboard().then(setData)
   }, [])
 
+  const activity = data ? (showAll ? data.activity : data.activity.slice(0, VISIBLE_COUNT)) : []
+
   return (
-    <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
-      <motion.h1
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="page-title"
-      >
-        Olá, {user?.name.split(' ')[0]}
-      </motion.h1>
-      <p className="mt-1 text-lg text-text-muted">O resumo da empresa hoje.</p>
+    <Page>
+      <PageCall name="Olá" arg={user?.name.split(' ')[0] ?? ''}>
+        {data ? (
+          <span>
+            <Count value={data.stats.progressoMedio.value} />% de progresso médio
+          </span>
+        ) : (
+          <span>carregando</span>
+        )}
+      </PageCall>
 
       {!data ? (
-        <>
-          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-32" />
-            ))}
-          </div>
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-            <Skeleton className="h-80" />
-            <Skeleton className="h-80" />
-          </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <Skeleton className="h-64" />
-            <Skeleton className="h-64" />
-          </div>
-        </>
+        <RowsWaiting rows={6} />
       ) : (
         <>
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5"
+          <ul className="pg-calls" data-stack>
+            <Call n={0} to="/usuarios" name="Usuários" arg="equipe" value={data.stats.colaboradores.value} one="pessoa" many="pessoas" />
+            <Call n={1} to="/procedimentos" name="Procedimentos" arg="concluídos" value={data.stats.procedimentosConcluidos.value} />
+            <Call n={2} to="/procedimentos" state={{ status: 'rascunho' }} name="Procedimentos" arg="rascunho" value={data.draftProcedures} />
+            <Call n={3} to="/biblioteca" name="Biblioteca" arg="publicados" value={data.stats.documentosPublicados.value} one="documento" many="documentos" />
+          </ul>
+
+          <MonthBars data={data.progressHistory} />
+
+          <Part
+            title={
+              <>
+                Equipe(<i>cargos</i>)
+              </>
+            }
           >
-            <motion.div variants={staggerItem}>
-              <StatCard
-                label="Colaboradores cadastrados"
-                value={data.stats.colaboradores.value}
-              />
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <StatCard
-                label="Procedimentos concluídos"
-                value={data.stats.procedimentosConcluidos.value}
-              />
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <StatCard
-                label="Documentos publicados"
-                value={data.stats.documentosPublicados.value}
-              />
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <StatCard
-                label="Progresso médio"
-                value={data.stats.progressoMedio.value}
-                suffix="%"
-              />
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <StatCard label="Procedimentos em rascunho" value={data.draftProcedures} />
-            </motion.div>
-          </motion.div>
+            <div className="pg-words mt-3!" data-size="big">
+              {roleWords.map(([role, one, many]) => (
+                <Link key={role} to="/usuarios" state={{ role }} className="pg-word">
+                  {data.roleBreakdown[role]} {data.roleBreakdown[role] === 1 ? one : many}
+                </Link>
+              ))}
+            </div>
+          </Part>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-            <ProgressChart data={data.progressHistory} />
-            <ActivityFeed activity={data.activity} />
-          </div>
+          <Part
+            title={
+              <Link to="/avisos">
+                Avisos(<i>recentes</i>)
+              </Link>
+            }
+          >
+            {data.recentNotices.length === 0 ? (
+              <p>Nenhum aviso ainda.</p>
+            ) : (
+              <Rows label="Avisos recentes">
+                {data.recentNotices.map((n, i) => (
+                  <Row key={n.id} index={i} title={n.description} sub={`${n.authorName} para ${n.recipientLabel}`} facts={<span>{n.time}</span>} />
+                ))}
+              </Rows>
+            )}
+          </Part>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <RoleBreakdownCard breakdown={data.roleBreakdown} />
-            <RecentNoticesCard notices={data.recentNotices} />
-          </div>
+          <Part
+            title={
+              <Link to="/atividade">
+                Atividade(<i>últimas</i>)
+              </Link>
+            }
+          >
+            <Rows label="Últimas atividades">
+              {activity.map((a, i) => (
+                <Row key={a.id} index={i} title={<Sentence text={a.description} />} facts={<span>{a.time}</span>} />
+              ))}
+            </Rows>
+            {data.activity.length > VISIBLE_COUNT && (
+              <button type="button" className="pg-do mt-4" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+                {showAll ? 'Mostrar menos' : `Ver todas (${data.activity.length})`}
+              </button>
+            )}
+          </Part>
         </>
       )}
-    </div>
+    </Page>
+  )
+}
+
+interface CallProps {
+  n: number
+  to: string
+  state?: object
+  name: string
+  arg: string
+  value: number
+  one?: string
+  many?: string
+}
+
+function Call({ n, to, state, name, arg, value, one = '', many = '' }: CallProps) {
+  return (
+    <li style={{ '--n': n } as CSSProperties}>
+      <Link to={to} state={state}>
+        <span>
+          {name}(<i>{arg}</i>)
+        </span>
+        <span>
+          ={' '}
+          <b>
+            <Count value={value} />
+          </b>{' '}
+          {value === 1 ? one : many}
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** What the sentence is about comes in quotes; here it is the weight that sets it apart. */
+function Sentence({ text }: { text: string }) {
+  return text.split('"').map((piece, i) =>
+    i % 2 ? (
+      piece
+    ) : (
+      <span key={i} className="font-normal text-text-muted">
+        {piece}
+      </span>
+    ),
   )
 }

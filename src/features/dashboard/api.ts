@@ -1,6 +1,6 @@
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { favoriteDocuments, monthlyCompletions, recentActivity, recentProcedures } from '../../mocks/dashboard'
+import { monthlyCompletions, recentActivity, recentProcedures } from '../../mocks/dashboard'
 import { notices as mockNotices } from '../../mocks/notices'
 import { procedures as mockProcedures } from '../../mocks/procedures'
 import { teamMembers as mockTeamMembers } from '../../mocks/teamMembers'
@@ -59,14 +59,14 @@ function emptyRoleBreakdown(): Record<Role, number> {
   return { admin: 0, gestor: 0, colaborador: 0 }
 }
 
-function lastNMonths(n: number): { start: Date; end: Date; label: string }[] {
+function lastNMonths(n: number): { start: Date; end: Date; label: string; name: string }[] {
   const now = new Date()
   const months = []
   for (let i = n - 1; i >= 0; i--) {
     const start = new Date(now.getFullYear(), now.getMonth() - i, 1)
     const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 1)
     const label = start.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
-    months.push({ start, end, label: label.charAt(0).toUpperCase() + label.slice(1) })
+    months.push({ start, end, label: label.charAt(0).toUpperCase() + label.slice(1), name: start.toLocaleDateString('pt-BR', { month: 'long' }) })
   }
   return months
 }
@@ -119,8 +119,9 @@ export async function getAdminDashboard() {
     }))
 
     const months = lastNMonths(6)
-    const progressHistoryReal = months.map(({ start, end, label }) => ({
+    const progressHistoryReal = months.map(({ start, end, label, name }) => ({
       month: label,
+      name,
       progresso: completions.filter((c) => {
         const t = new Date(c.completedAt).getTime()
         return t >= start.getTime() && t < end.getTime()
@@ -172,13 +173,14 @@ export async function getAdminDashboard() {
   }
 
   const completions = await listCompletions()
+  const sampleActivity = recentActivity.map(({ hoursAgo, ...a }) => ({ ...a, at: new Date(Date.now() - hoursAgo * 3600000).toISOString() }))
   const completionActivity = completions.map((c) => ({
     id: c.id,
     type: 'procedure' as const,
     description: `${c.userName} concluiu o procedimento "${c.procedureTitle}"`,
-    time: formatRelativeTime(c.completedAt),
+    at: c.completedAt,
   }))
-  const progressHistory = lastNMonths(monthlyCompletions.length).map(({ label }, i) => ({ month: label, progresso: monthlyCompletions[i] }))
+  const progressHistory = lastNMonths(monthlyCompletions.length).map(({ label, name }, i) => ({ month: label, name, progresso: monthlyCompletions[i] }))
   const stats: DashboardStats = {
     colaboradores: { value: mockTeamMembers.length },
     procedimentosConcluidos: { value: monthlyCompletions.reduce((sum, n) => sum + n, 0) },
@@ -204,7 +206,9 @@ export async function getAdminDashboard() {
   return delay({
     stats,
     progressHistory,
-    activity: [...completionActivity, ...recentActivity],
+    activity: [...completionActivity, ...sampleActivity]
+      .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+      .map(({ at, ...a }) => ({ ...a, time: formatRelativeTime(at) })),
     draftProcedures,
     roleBreakdown,
     recentNotices,
@@ -239,12 +243,12 @@ export async function getColaboradorDashboard(userId: string) {
     }
   }
 
-  const completions = await listCompletions()
+  const [completions, docs] = await Promise.all([listCompletions(), listDocuments()])
   const myCompletions = completions.filter((c) => c.userId === userId)
   return delay({
     overallProgress: averageProgress(),
     procedures: recentProcedures,
     completions: myCompletions,
-    favorites: favoriteDocuments,
+    favorites: docs.filter((d) => d.favorite).map((d) => ({ id: d.id, title: d.title })),
   })
 }

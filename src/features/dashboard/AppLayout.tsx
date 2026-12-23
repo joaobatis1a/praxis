@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronUp, LifeBuoy, LogOut, User, Users, Wrench } from 'lucide-react'
+import { ChevronUp, LifeBuoy, Users, Wrench } from 'lucide-react'
 import { Avatar, Header, Logo, Sidebar, ThemeToggle } from '../../components/ui'
 import { useTheme } from '../../lib/theme-provider'
 import { getUserDepartment } from '../../lib/userDepartment'
@@ -29,6 +29,12 @@ export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const { theme, setTheme } = useTheme()
+
+  // every screen starts at its top
+  const main = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    main.current?.scrollTo(0, 0)
+  }, [location.pathname])
 
   const department = useMemo(() => getUserDepartment(user), [user])
 
@@ -73,8 +79,6 @@ export function AppLayout() {
               className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-surface-hover"
             >
               <motion.div
-                whileHover={{ scale: 1.08, rotate: -4 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
                 className="shrink-0"
               >
                 <Avatar name={displayName} avatarUrl={user?.avatarUrl ?? noCompanySession?.avatarUrl} size={36} className="text-sm" />
@@ -101,7 +105,7 @@ export function AppLayout() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8, transition: { duration: 0.12 } }}
                     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                    className="absolute bottom-full left-0 z-20 mb-2 w-full rounded-lg border border-border bg-surface-card p-1.5 shadow-[var(--shadow-level-2)]"
+                    className="absolute bottom-full left-0 z-20 mb-2 w-full rounded-md border border-border bg-background p-1.5"
                   >
                     <div className="px-2.5 py-2">
                       <p className="text-sm font-medium text-text-primary">{displayName}</p>
@@ -116,9 +120,8 @@ export function AppLayout() {
                           setSidebarOpen(false)
                           navigate('/perfil')
                         }}
-                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-base font-semibold tracking-[-0.025em] text-text-primary transition-colors hover:text-primary"
                       >
-                        <User size={16} />
                         Meu perfil
                       </button>
                     )}
@@ -129,9 +132,8 @@ export function AppLayout() {
                         setSidebarOpen(false)
                         logout()
                       }}
-                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-error hover:bg-error-bg"
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-base font-semibold tracking-[-0.025em] text-text-primary transition-colors hover:text-error"
                     >
-                      <LogOut size={16} />
                       Sair
                     </button>
                   </motion.div>
@@ -156,7 +158,7 @@ export function AppLayout() {
           }
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main ref={main} className="flex-1 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>
