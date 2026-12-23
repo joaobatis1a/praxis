@@ -1,33 +1,14 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronDown, Trash2 } from 'lucide-react'
-import { Avatar, Badge, Card, ConfirmDialog, Skeleton, useToast } from '../../components/ui'
+import { Counted, Page, PageCall, RowsWaiting } from '../../components/page'
+import { ConfirmDialog, useToast } from '../../components/ui'
 import { isSupabase } from '../../lib/dataSource'
 import { supabase } from '../../lib/supabaseClient'
-import { cn } from '../../lib/cn'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
 import { useAuth } from '../auth/AuthContext'
 import { deleteTicket, fetchTicket, listAllTickets, rowToMessage, rowToTicket, sendMessage, setTicketStatus, type MessageRow, type TicketRow } from './api'
-import { TicketThread } from './components/TicketThread'
+import { TicketLine } from './components/TicketLine'
 import type { SupportTicket, SupportTicketStatus } from './types'
 
-const statusLabel: Record<SupportTicketStatus, string> = {
-  aberto: 'Aberto',
-  encerrado: 'Encerrado',
-}
-
-const statusVariant: Record<SupportTicketStatus, 'warning' | 'neutral'> = {
-  aberto: 'warning',
-  encerrado: 'neutral',
-}
-
 const statusOrder: SupportTicketStatus[] = ['aberto', 'encerrado']
-
-const roleLabel: Record<SupportTicket['userRole'], string> = {
-  admin: 'Proprietário',
-  gestor: 'Gestor',
-  colaborador: 'Colaborador',
-}
 
 export function SupportAdminInbox() {
   const { user, noCompanySession } = useAuth()
@@ -37,7 +18,6 @@ export function SupportAdminInbox() {
   const { toast } = useToast()
   const [tickets, setTickets] = useState<SupportTicket[]>([])
   const [loading, setLoading] = useState(true)
-  const [expanded, setExpanded] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<SupportTicket | null>(null)
 
   useEffect(() => {
@@ -131,109 +111,28 @@ export function SupportAdminInbox() {
   const sorted = [...tickets].sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status))
 
   return (
-    <div className="mx-auto max-w-[860px] p-6 lg:p-8">
-      <motion.h1 initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="page-title">
-        Central de Suporte
-      </motion.h1>
-      <p className="mt-2.5 text-base text-text-muted">Mensagens enviadas pelas empresas que usam o Praxis.</p>
+    <Page>
+      <PageCall name="Suporte" arg="empresas">
+        {loading ? <span>carregando</span> : <Counted value={tickets.filter((t) => t.status === 'aberto').length} one="chamado aberto" many="chamados abertos" />}
+      </PageCall>
 
       {loading ? (
-        <div className="mt-6 space-y-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
-        </div>
+        <RowsWaiting rows={3} />
       ) : tickets.length === 0 ? (
-        <Card className="mt-6">
-          <p className="text-sm text-text-muted">Nenhuma mensagem por enquanto.</p>
-        </Card>
+        <p className="pg-none">Nenhuma mensagem por enquanto.</p>
       ) : (
-        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 space-y-4">
-          {sorted.map((ticket) => {
-            const isOpen = expanded === ticket.id
-            const userAvatarUrl = ticket.messages.find((m) => !m.isOwner)?.senderAvatarUrl ?? null
-            return (
-              <motion.div key={ticket.id} variants={staggerItem}>
-                <Card>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setExpanded(isOpen ? null : ticket.id)}
-                      className="flex min-w-0 items-start gap-3 text-left sm:flex-1"
-                    >
-                      <Avatar name={ticket.userName} avatarUrl={userAvatarUrl} size={36} className="mt-0.5" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-text-primary">
-                          {ticket.userName}
-                          <span className="font-normal text-text-muted"> · {roleLabel[ticket.userRole]}</span>
-                        </p>
-                        <p className="text-xs text-text-muted">{ticket.userEmail}</p>
-                        <p className="mt-1 text-xs text-text-muted">
-                          {ticket.companyName}
-                          {ticket.companyNumber != null && ` (#${ticket.companyNumber})`}
-                        </p>
-                        <p className="mt-2 text-sm text-text-secondary">{ticket.title}</p>
-                      </div>
-                    </button>
-                    <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-                      <Badge variant={statusVariant[ticket.status]}>{statusLabel[ticket.status]}</Badge>
-                      {ticket.status === 'aberto' && (
-                        <button
-                          type="button"
-                          onClick={() => handleCloseTicket(ticket.id)}
-                          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-success"
-                        >
-                          <Check size={14} />
-                          Encerrar
-                        </button>
-                      )}
-                      {ticket.status === 'encerrado' && (
-                        <button
-                          type="button"
-                          onClick={() => setDeleting(ticket)}
-                          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-error"
-                        >
-                          <Trash2 size={14} />
-                          Excluir
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setExpanded(isOpen ? null : ticket.id)}
-                        aria-label={isOpen ? 'Recolher chamado' : 'Expandir chamado'}
-                        className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-surface-hover"
-                      >
-                        <ChevronDown size={16} className={cn('transition-transform', isOpen && 'rotate-180')} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mt-3 rounded-md bg-surface p-3">
-                          <TicketThread
-                            ticketId={ticket.id}
-                            messages={ticket.messages}
-                            viewerIsOwner
-                            showPeerAvatar={false}
-                            onSend={(text) => handleSendMessage(ticket.id, text)}
-                          />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </Card>
-              </motion.div>
-            )
-          })}
-        </motion.div>
+        <ul className="pg-rows">
+          {sorted.map((ticket) => (
+            <TicketLine
+              key={ticket.id}
+              ticket={ticket}
+              asOwner
+              onSend={(text) => handleSendMessage(ticket.id, text)}
+              onCloseTicket={() => handleCloseTicket(ticket.id)}
+              onDelete={() => setDeleting(ticket)}
+            />
+          ))}
+        </ul>
       )}
 
       <ConfirmDialog
@@ -244,6 +143,6 @@ export function SupportAdminInbox() {
         description="Tem certeza que deseja excluir este chamado? Essa ação não pode ser desfeita."
         confirmLabel="Excluir"
       />
-    </div>
+    </Page>
   )
 }

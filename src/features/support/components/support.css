@@ -1,0 +1,6 @@
+.ticket-open { min-width: 0; flex: 1 1 16rem; text-align: left; font-size: clamp(1.25rem, 1.9vw, 1.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.25; overflow-wrap: anywhere; transition: color 0.3s ease; } .ticket-open:is(:hover, [aria-expanded='true']) { color: var(--primary); } .ticket-open small { display: block; margin-top: 0.15rem; font-size: 1rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.4; color: var(--text-muted); }
+.thread { max-width: 52rem; padding: 1.4rem 0 1rem; }
+.thread-list { display: grid; gap: 1.3rem; max-height: 24rem; margin-bottom: 1.6rem; overflow-y: auto; }
+.thread-list p { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; } .thread-list small { display: block; margin-top: 0.15rem; font-size: 1rem; color: var(--text-muted); }
+.thread-list [data-own='true'] p { color: var(--primary); } .thread-list [data-system='true'] p { font-size: 1.05rem; font-weight: 400; letter-spacing: -0.015em; color: var(--text-muted); }
+.thread .field { min-height: 2.9rem; }
