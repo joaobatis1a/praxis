@@ -13,7 +13,8 @@ export function useCycle(length: number, ms: number, active: boolean, stop = fal
   return [index, setIndex] as const
 }
 
-/** The section under the middle of the window: its tone paints the page, its argument fills the logo. */
+/** The section under the middle of the window: its tone paints the page, its argument fills the logo.
+ * A module is a section inside a section, so the innermost one names the logo. */
 export function useCurrentSection() {
   const [current, setCurrent] = useState({ tone: 'night', arg: 'x' })
   useEffect(() => {
@@ -21,13 +22,17 @@ export function useCurrentSection() {
     const read = () => {
       frame = 0
       const middle = innerHeight * 0.55
-      for (const el of document.querySelectorAll<HTMLElement>('[data-tone]')) {
+      let tone: string | undefined
+      let arg: string | undefined
+      for (const el of document.querySelectorAll<HTMLElement>('[data-arg]')) {
         const box = el.getBoundingClientRect()
-        if (box.top <= middle && box.bottom > middle) {
-          const next = { tone: el.dataset.tone ?? 'night', arg: el.dataset.arg ?? 'x' }
-          setCurrent((c) => (c.tone === next.tone && c.arg === next.arg ? c : next))
-          break
-        }
+        if (box.top > middle || box.bottom <= middle) continue
+        tone = el.dataset.tone ?? tone
+        arg = el.dataset.arg
+      }
+      if (tone && arg) {
+        const next = { tone, arg }
+        setCurrent((c) => (c.tone === next.tone && c.arg === next.arg ? c : next))
       }
     }
     const schedule = () => {

@@ -1,8 +1,9 @@
 import { useRef, type ComponentType } from 'react'
 import { useInView } from 'framer-motion'
 import { Handoff, RoleSwitch, Steps, Timeline, Versions } from './scenes'
+import { anchorOf, type MODULE_NAMES } from './sections'
 
-const MODULES: { name: string; arg: string; result: string; text: string; Scene: ComponentType<{ active: boolean }> }[] = [
+const MODULES: { name: (typeof MODULE_NAMES)[number]; arg: string; result: string; text: string; Scene: ComponentType<{ active: boolean }> }[] = [
   {
     name: 'Biblioteca',
     arg: 'documento',
@@ -45,7 +46,7 @@ function Module({ name, arg, result, text, Scene }: (typeof MODULES)[number]) {
   const seen = useInView(ref, { once: true, margin: '0px 0px -25% 0px' })
   const active = useInView(ref, { margin: '-30% 0px -30% 0px' })
   return (
-    <article ref={ref} className="fx-module" data-seen={seen}>
+    <article ref={ref} id={anchorOf(name)} data-arg={anchorOf(name)} className="fx-module" data-seen={seen}>
       <div className="fx-module-text">
         <h3>
           <span>
