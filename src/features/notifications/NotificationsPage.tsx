@@ -1,28 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Award, Bell, BookOpen, CheckCheck, ClipboardList, Megaphone, Reply, ShieldCheck, Trash2, UserPlus, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Skeleton, useToast } from '../../components/ui'
-import { cn } from '../../lib/cn'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import { Page, PageCall, Row, Rows, RowsWaiting } from '../../components/page'
+import { useToast } from '../../components/ui'
+import { shortDateTime } from '../../lib/formatDate'
 import { getUserDepartment } from '../../lib/userDepartment'
-import type { AppNotification, NotificationType } from '../../mocks/notifications'
+import type { AppNotification } from '../../mocks/notifications'
 import { useAuth } from '../auth/AuthContext'
 import { dismissAllNotifications, dismissNotification, listNotifications, markAllAsRead, markAsRead } from './api'
-
-const iconByType: Record<NotificationType, LucideIcon> = {
-  aviso: Megaphone,
-  'aviso-respondido': Reply,
-  documento: BookOpen,
-  'procedimento-publicado': ClipboardList,
-  'procedimento-concluido': Award,
-  'novo-usuario': UserPlus,
-  'permissao-alterada': ShieldCheck,
-}
-
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-}
 
 export function NotificationsPage() {
   const { user } = useAuth()
@@ -90,95 +74,54 @@ export function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title">Notificações</h1>
-          <p className="mt-2.5 text-base text-text-muted">
-            {unreadCount > 0 ? `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}` : 'Tudo em dia por aqui.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {unreadCount > 0 && (
-            <Button variant="secondary" onClick={handleMarkAllRead}>
-              <CheckCheck size={16} />
-              Marcar todas como lidas
-            </Button>
-          )}
-          {notifications.length > 0 && (
-            <Button variant="secondary" onClick={handleClearAll} disabled={clearingAll}>
-              <Trash2 size={16} />
-              Limpar tudo
-            </Button>
-          )}
-        </div>
-      </div>
+    <Page>
+      <PageCall
+        name="Notificações"
+        arg={user?.name.split(' ')[0] ?? ''}
+        actions={
+          <>
+            {unreadCount > 0 && (
+              <button type="button" className="pg-do" onClick={handleMarkAllRead}>
+                Marcar todas como lidas
+              </button>
+            )}
+            {notifications.length > 0 && (
+              <button type="button" className="pg-do" data-danger onClick={handleClearAll} disabled={clearingAll}>
+                Limpar tudo
+              </button>
+            )}
+          </>
+        }
+      >
+        <span aria-live="polite">{loading ? 'carregando' : unreadCount > 0 ? `${unreadCount} ${unreadCount === 1 ? 'nova' : 'novas'}` : 'tudo em dia'}</span>
+      </PageCall>
 
-      <div className="mt-6">
-        {loading ? (
-          <div className="space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-20" />
-            ))}
-          </div>
-        ) : notifications.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-3 py-20 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface text-text-muted">
-              <Bell size={24} />
-            </span>
-            <p className="text-sm font-medium text-text-secondary">Nenhuma notificação por aqui ainda.</p>
-            <p className="max-w-xs text-sm text-text-muted">Avisos, respostas e novos procedimentos aparecem aqui assim que acontecerem.</p>
-          </motion.div>
-        ) : (
-          <motion.ul variants={staggerContainer} initial="hidden" animate="show" className="grid gap-3 xl:grid-cols-2">
-            <AnimatePresence mode="popLayout">
-              {notifications.map((notification) => {
-                const Icon = iconByType[notification.type]
-                return (
-                  <motion.li key={notification.id} variants={staggerItem} layout>
-                    <motion.div
-                      whileHover={{ y: -4, scale: 1.01 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-                      className={cn(
-                        'group relative flex w-full items-start gap-3 rounded-lg border bg-surface-card p-4 shadow-[var(--shadow-level-1)] transition-shadow hover:border-border-strong hover:shadow-[var(--shadow-level-2)]',
-                        !notification.read && 'border-primary/40',
-                      )}
-                    >
-                      {!notification.read && <span className="absolute left-0 top-4 h-[calc(100%-2rem)] w-1 rounded-full bg-primary" />}
-                      <div
-                        className={cn(
-                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-text-secondary transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110',
-                          notification.type === 'procedimento-concluido' && 'bg-amber-400/15 text-amber-500 dark:text-amber-400',
-                        )}
-                      >
-                        <Icon size={18} />
-                      </div>
-                      <button type="button" onClick={() => handleOpen(notification)} className="min-w-0 flex-1 text-left">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className={cn('text-sm', notification.read ? 'text-text-secondary' : 'font-semibold text-text-primary')}>
-                            {notification.title}
-                          </p>
-                          <span className="shrink-0 text-xs text-text-muted">{formatDateTime(notification.createdAt)}</span>
-                        </div>
-                        <p className="mt-0.5 text-sm text-text-muted">{notification.description}</p>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDismiss(notification.id)}
-                        aria-label="Apagar notificação"
-                        title="Apagar notificação"
-                        className="shrink-0 self-start rounded-md p-1.5 text-text-muted opacity-0 transition-opacity hover:bg-error-bg hover:text-error group-hover:opacity-100 focus-visible:opacity-100"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </motion.div>
-                  </motion.li>
-                )
-              })}
-            </AnimatePresence>
-          </motion.ul>
-        )}
-      </div>
-    </div>
+      {loading ? (
+        <RowsWaiting rows={5} />
+      ) : notifications.length === 0 ? (
+        <p className="pg-none">Nada por aqui. Avisos, respostas e novos procedimentos chegam nesta tela.</p>
+      ) : (
+        <Rows label="Notificações">
+          {notifications.map((n, i) => (
+            <Row
+              key={n.id}
+              index={i}
+              title={n.title}
+              sub={n.description}
+              quiet={n.read}
+              onOpen={() => handleOpen(n)}
+              facts={
+                <>
+                  {!n.read && <b>nova</b>}
+                  <span>{shortDateTime(n.createdAt)}</span>
+                </>
+              }
+              actions={[{ label: 'Apagar', about: `Apagar a notificação ${n.title}`, onClick: () => handleDismiss(n.id), danger: true }]}
+              keepActions
+            />
+          ))}
+        </Rows>
+      )}
+    </Page>
   )
 }

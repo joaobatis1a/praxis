@@ -1,17 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-import { BookOpen, ClipboardList, History, Megaphone, Users, type LucideIcon } from 'lucide-react'
-import { Avatar, Button, Select, Skeleton } from '../../components/ui'
-import { staggerContainer, staggerItem } from '../../lib/motionVariants'
+import { Counted, Page, PageCall, Row, Rows, RowsWaiting, SearchArg } from '../../components/page'
+import { Button, Select } from '../../components/ui'
 import type { AuditEntityType, AuditLogEntry } from './api'
 import { listAuditLog } from './api'
-
-const iconByEntity: Record<AuditEntityType, LucideIcon> = {
-  procedure: ClipboardList,
-  document: BookOpen,
-  notice: Megaphone,
-  user: Users,
-}
 
 const entityNoun: Record<AuditEntityType, string> = {
   procedure: 'o procedimento',
@@ -37,32 +28,22 @@ const roleLabel: Record<string, string> = {
   colaborador: 'Colaborador',
 }
 
-function describeEntry(entry: AuditLogEntry): string {
-  const { action, target, detail } = describeParts(entry)
-  return `${action} ${target}${detail ? ` ${detail}` : ''}`
-}
-
-// the same sentence cut into the table's columns: what was done, to what, and any from → to detail
-function describeParts(entry: AuditLogEntry): { action: string; target: string; detail?: string } {
+/** the sentence in pieces: what was done, to what, and from what to what */
+function describe(entry: AuditLogEntry): { action: string; target: string; detail?: string } {
   const verb = actionVerb[entry.action]
-  if (entry.entityType === 'user') {
-    if (entry.metadata?.from && entry.metadata?.to) {
-      const isRole = entry.action === 'role_changed'
-      const from = isRole ? roleLabel[entry.metadata.from] ?? entry.metadata.from : entry.metadata.from
-      const to = isRole ? roleLabel[entry.metadata.to] ?? entry.metadata.to : entry.metadata.to
-      return { action: verb, target: entry.entityLabel, detail: `(${from} → ${to})` }
-    }
-    return { action: verb, target: entry.entityLabel }
-  }
-  return { action: `${verb} ${entityNoun[entry.entityType]}`, target: `"${entry.entityLabel}"` }
+  if (entry.entityType !== 'user') return { action: `${verb} ${entityNoun[entry.entityType]}`, target: entry.entityLabel }
+  const { from, to } = entry.metadata ?? {}
+  if (!from || !to) return { action: verb, target: entry.entityLabel }
+  const name = (v: string) => (entry.action === 'role_changed' ? (roleLabel[v] ?? v) : v)
+  return { action: verb, target: entry.entityLabel, detail: `de ${name(from)} para ${name(to)}` }
 }
 
 const filterOptions = [
-  { value: 'todos', label: 'Todos os tipos' },
-  { value: 'procedure', label: 'Procedimentos' },
-  { value: 'document', label: 'Documentos' },
-  { value: 'notice', label: 'Avisos' },
-  { value: 'user', label: 'Usuários' },
+  { value: 'todos', label: 'todos os tipos' },
+  { value: 'procedure', label: 'em procedimentos' },
+  { value: 'document', label: 'em documentos' },
+  { value: 'notice', label: 'em avisos' },
+  { value: 'user', label: 'em usuários' },
 ]
 
 export function AuditLogPage() {
@@ -101,100 +82,57 @@ export function AuditLogPage() {
   }, [entries, entityFilter, search])
 
   return (
-    <div className="mx-auto max-w-[1400px] p-6 lg:p-8">
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
-      >
-        <div>
-          <h1 className="page-title">Atividade</h1>
-          <p className="mt-2.5 text-base text-text-muted">Quem mudou o quê e quando, na sua empresa.</p>
-        </div>
-        <div className="flex w-full flex-wrap gap-3 lg:w-auto">
-          <Select value={entityFilter} onChange={setEntityFilter} options={filterOptions} triggerClassName="w-48" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por pessoa ou item..."
-            className="h-10 min-w-[200px] flex-1 rounded-md border border-border bg-surface-card px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none lg:w-80 lg:flex-none"
-          />
-        </div>
-      </motion.div>
+    <Page>
+      <PageCall name="Atividade" arg={<SearchArg value={search} onChange={setSearch} label="Buscar por pessoa ou item" />}>
+        {loading ? <span>carregando</span> : <Counted value={filtered.length} one="mudança," many="mudanças," />}
+        <Select value={entityFilter} onChange={setEntityFilter} options={filterOptions} triggerClassName="pg-select" chosen={entityFilter !== 'todos'} aria-label="Filtrar por tipo" />
+      </PageCall>
 
-      <div className="mt-6 overflow-hidden rounded-lg bg-surface-card shadow-[var(--shadow-level-1)]">
-        {/* column titles, wide screens only */}
-        <div className="hidden grid-cols-[minmax(0,240px)_minmax(0,220px)_minmax(0,1fr)_120px] gap-x-6 border-b border-border px-5 py-3 text-sm font-medium text-text-muted lg:grid">
-          <span>Pessoa</span>
-          <span>Ação</span>
-          <span>Item</span>
-          <span className="text-right">Quando</span>
-        </div>
-
-        {loading ? (
-          <div className="space-y-2 p-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-12" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-3 py-16 text-center">
-            <History size={28} className="text-text-muted" />
-            <p className="text-sm text-text-muted">Nenhuma atividade encontrada.</p>
-          </motion.div>
-        ) : (
-          <motion.ul variants={staggerContainer} initial="hidden" animate="show" className="divide-y divide-border">
-            {filtered.map((entry) => {
-              const Icon = iconByEntity[entry.entityType]
-              const { action, target, detail } = describeParts(entry)
-              return (
-                <motion.li key={entry.id} variants={staggerItem} className="group transition-colors hover:bg-surface-hover">
-                  {/* phones: one sentence per row */}
-                  <div className="flex items-start gap-3 px-4 py-3 lg:hidden">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-text-secondary">
-                      <Icon size={15} />
-                    </div>
-                    <p className="min-w-0 flex-1 text-sm text-text-secondary">
-                      <span className="font-medium text-text-primary">{entry.actorName}</span> {describeEntry(entry)}
-                    </p>
-                    <span className="shrink-0 text-xs text-text-muted">{entry.time}</span>
-                  </div>
-
-                  {/* wide screens: one column per idea, so nothing floats in empty space */}
-                  <div className="hidden grid-cols-[minmax(0,240px)_minmax(0,220px)_minmax(0,1fr)_120px] items-center gap-x-6 px-5 py-3 lg:grid">
-                    <div className="group/person flex min-w-0 items-center gap-2.5 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1">
-                      <span className="rounded-full transition-shadow duration-300 group-hover/person:shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)]">
-                        <Avatar name={entry.actorName} size={28} />
-                      </span>
-                      <span className="text-sm font-medium text-text-primary">{entry.actorName}</span>
-                    </div>
-                    <span className="text-sm text-text-secondary">{action}</span>
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface text-text-secondary transition-colors group-hover:bg-primary/15 group-hover:text-primary">
-                        <Icon size={14} />
-                      </span>
-                      <span className="text-sm text-text-primary">
-                        {target}
-                        {detail && <span className="ml-2 text-text-muted">{detail}</span>}
-                      </span>
-                    </div>
-                    <span className="text-right text-xs text-text-muted">{entry.time}</span>
-                  </div>
-                </motion.li>
-              )
-            })}
-          </motion.ul>
-        )}
-      </div>
+      {loading ? (
+        <RowsWaiting rows={6} />
+      ) : filtered.length === 0 ? (
+        <p className="pg-none">
+          Nenhuma mudança assim.{' '}
+          {(search || entityFilter !== 'todos') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('')
+                setEntityFilter('todos')
+              }}
+            >
+              Mostrar todas
+            </button>
+          )}
+        </p>
+      ) : (
+        <Rows label="Mudanças, da mais nova para a mais antiga">
+          {filtered.map((entry, i) => {
+            const { action, target, detail } = describe(entry)
+            return (
+              <Row
+                key={entry.id}
+                index={i}
+                title={
+                  <>
+                    {entry.actorName} <span className="font-normal text-text-muted">{action}</span> {target}
+                    {detail && <span className="font-normal text-text-muted"> {detail}</span>}
+                  </>
+                }
+                facts={<span className="whitespace-nowrap">{entry.time}</span>}
+              />
+            )
+          })}
+        </Rows>
+      )}
 
       {!loading && hasMore && (
-        <div className="mt-4 flex justify-center">
+        <div className="mt-8">
           <Button variant="secondary" onClick={handleLoadMore} disabled={loadingMore}>
             {loadingMore ? 'Carregando...' : 'Carregar mais'}
           </Button>
         </div>
       )}
-    </div>
+    </Page>
   )
 }
